@@ -1,0 +1,52 @@
+:root {
+  --font-ui: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+
+  /* Color palette — all color values live here.
+     Components reference these variables; raw color values belong only in this block. */
+  --color-bg: #faf9f5;
+  --color-text: #2f2d33;
+  --color-text-muted: #555;
+  --color-surface: #fff;
+  --color-border: #d0d0d0;
+  --color-hover: #f0f0f0;
+  --color-red: #d64545;
+  --color-yellow: #e8b931;
+  --color-green: #3f9b5c;
+
+  font-family: var(--font-ui);
+  line-height: 1.4;
+  font-weight: 500;
+  font-size: 19px;
+
+  color-scheme: light;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+body {
+  min-width: 320px;
+  height: 100vh;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+}
