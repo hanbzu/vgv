@@ -22,6 +22,9 @@ volunteers (`guia.html`), whose tables are generated from the taxonomy.
 
 ## What it does
 
+The map page opens with its question, "Tenim espais segurs al voltant de les nostres escoles?", a short text and a
+traffic light that explains red, yellow and green (`src/components/Intro`).
+
 1. A ranking of all 16 schools comes first: one bar per school, as long as the hectares of public space (cars, people,
    green) within a 5-minute walk, cut by colour, with percentages of that public space, ranked by hectares of car space, least first (`src/lib/ranking.ts`). A thin
    line behind each bar ends in a dot at the whole area reached on foot, public or not. Clicking a bar opens that
@@ -30,7 +33,7 @@ volunteers (`guia.html`), whose tables are generated from the taxonomy.
 3. The study area is what you reach in a 5-minute walk (375 m at 4.5 km/h) along OSM streets and paths, plus 25 m
    either side (`src/lib/walk.ts`). The walk starts on the town's main network, not on a stray path or private drive
    that happens to be closer.
-4. The app draws a scaled colour map, the area in hectares and a treemap of each colour's share. The treemap splits the public space only (no Gris, Gris clar or Sense dades); a small legend under it names the map's grays. In the treemap, Compartit
+4. The app draws a scaled colour map, the area in hectares and a treemap of each colour's share. The treemap splits the public space only (no Gris, Gris clar or Sense dades); a small legend under it names Compartit and the map's grays. In the treemap, Compartit
    counts half for cars and half for people.
 5. A switch shows three maps: **Ara** (OSM today), **Compromís** (with the Ajuntament's commitments) and **Demanem**
    (the commitments plus the Revolta Escolar's requests). Each commitment or request is a change of OSM tags on a named
@@ -93,8 +96,12 @@ Nothing is computed in the browser: the site only reads results computed beforeh
 
 ## Publishing
 
-The site is live at <https://hanbzu.github.io/vgv/>, with the mapping guide at
-<https://hanbzu.github.io/vgv/guia.html>. How it gets there: [CONTRIBUTING.md → Deployment](CONTRIBUTING.md#deployment).
+The site is live at <https://hanbzu.github.io/vgv/>, with the report at <https://hanbzu.github.io/vgv/informe.html>
+and the mapping guide at <https://hanbzu.github.io/vgv/guia.html>. How it gets there:
+[CONTRIBUTING.md → Deployment](CONTRIBUTING.md#deployment).
+
+Link previews (WhatsApp, Telegram…) come from the Open Graph tags in the three HTML files and the image
+`public/og.png`. Preview services need full URLs, so these tags name the live address: change them if the site moves.
 
 ## Development
 
