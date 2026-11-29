@@ -4,6 +4,7 @@ import { parseBlocks } from "src/lib/catastro";
 import { bufferLines } from "src/lib/clipper";
 import { compose, type Layers } from "src/lib/compose";
 import { bboxAround, projectGeometry, type BBox, type Center, type MultiPolygon, type Polygon } from "src/lib/geo";
+import { streetLengths, type StreetLengths } from "src/lib/indicators";
 import { computeStats, type StatRow } from "src/lib/stats";
 import { streetPieces } from "src/lib/streets";
 import { reach, walkGraph, WALK_BUFFER, WALK_METRES } from "src/lib/walk";
@@ -15,7 +16,8 @@ import { reach, walkGraph, WALK_BUFFER, WALK_METRES } from "src/lib/walk";
  *
  *   OSM xml ──┬─▶ osm2streets ─▶ lane & intersection pieces ─┐
  *             ├─▶ osmtogeojson ─▶ building, park… pieces ────┤
- *             └─▶ walk graph ─▶ 5-min reach ─▶ study area ───┤
+ *             ├─▶ walk graph ─▶ 5-min reach ─▶ study area ───┤
+ *             └─▶ street length per cars/speed level (indicators.ts, within the study area)
  *   Catastro xml ─▶ urban blocks (where private plots start) ─┴─▶ compose ─▶ layers ─▶ stats
  */
 export type MapResult = {
@@ -25,6 +27,8 @@ export type MapResult = {
   lanes: FeatureCollection;
   layers: Layers;
   stats: StatRow[];
+  /** Street length at each cars and speed level (indicators.ts) */
+  streets: StreetLengths;
   pieceCount: { streets: number; areas: number };
   /** Streets given parking on both sides by assumption (see parking.ts) */
   assumedParking: number;
@@ -78,6 +82,7 @@ export async function computeMap({ center, osmXml, catastro }: MapInputs): Promi
     lanes: streets.lanes,
     layers,
     stats: computeStats(layers),
+    streets: streetLengths(osmXml, center, area),
     pieceCount: { streets: streets.pieces.length, areas: areas.length },
     assumedParking: streets.assumedParking,
     blocks,

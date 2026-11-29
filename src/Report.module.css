@@ -1,0 +1,167 @@
+/* A4 landscape sheets: on screen, cards one under the other; on paper, one per page */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+.report {
+  padding: 1rem;
+}
+
+.screenOnly {
+  max-width: 297mm;
+  margin: 0 auto 1rem;
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.sheet {
+  width: 297mm;
+  max-width: 100%;
+  min-height: 210mm;
+  margin: 0 auto 1.5rem;
+  padding: 8mm 12mm;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.sheetHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding-bottom: 3mm;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.coverTitle,
+.schoolName {
+  margin: 0;
+  margin-right: auto;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.pill {
+  padding: 0.1rem 0.6rem;
+  font-size: 0.75rem;
+  border: 1px solid var(--color-text);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.coverBody {
+  display: flex;
+  flex-direction: column;
+  gap: 5mm;
+}
+
+.coverText {
+  columns: 2;
+  column-gap: 10mm;
+}
+
+.coverText > * {
+  break-inside: avoid;
+}
+
+.coverText p,
+.coverText ul {
+  margin: 0 0 0.6rem;
+  font-size: 0.75rem;
+}
+
+.coverText ul {
+  padding-left: 1.1rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 0.12rem 0.35rem;
+  white-space: nowrap;
+  text-align: right;
+  border-bottom: 1px solid var(--color-hover);
+}
+
+.table thead th {
+  text-align: center;
+  font-weight: 600;
+}
+
+.table tbody th {
+  text-align: left;
+  font-weight: 500;
+}
+
+.maps {
+  display: grid;
+  grid-template-columns: repeat(3, 70mm);
+  justify-content: space-between;
+  gap: 1mm 6mm;
+}
+
+.sheetBody {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10mm;
+}
+
+.map {
+  margin: 0;
+}
+
+.map figcaption {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 1mm;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  border: 1px dashed var(--color-border);
+}
+
+.legend {
+  grid-column: 1 / -1;
+  font-size: 0.72rem;
+}
+
+@media print {
+  .report {
+    padding: 0;
+  }
+
+  .screenOnly {
+    display: none;
+  }
+
+  .sheet {
+    margin: 0;
+    border: 0;
+    height: 210mm;
+    break-after: page;
+  }
+}

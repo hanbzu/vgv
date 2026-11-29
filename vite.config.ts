@@ -8,8 +8,8 @@ export default defineConfig({
   // Relative paths, so the built site works from any folder (GitHub Pages serves it under /<repo>/)
   base: "./",
   build: {
-    // Two pages: the map and the mapping guide
-    rolldownOptions: { input: { main: "index.html", guia: "guia.html" } },
+    // Three pages: the map, the printable report and the mapping guide
+    rolldownOptions: { input: { main: "index.html", informe: "informe.html", guia: "guia.html" } },
   },
   plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
   resolve: {

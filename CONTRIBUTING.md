@@ -59,6 +59,7 @@ We favour "open-hood" operation. Most things should be easily inspectable, and e
 
 - `src/main.tsx`: entry point
 - `src/App.tsx`: the map page (`index.html`)
+- `src/Report.tsx`: the printable report (`informe.html`, entry `src/informe.tsx`)
 - `src/Guide.tsx`: the mapping guide page (`guia.html`, entry `src/guia.tsx`); its tables come from `src/lib/taxonomy.ts`
 - `src/store.ts`: Jotai atoms
 - `src/useResults.ts`: SWR hooks that load the precomputed map and stats log

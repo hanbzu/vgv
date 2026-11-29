@@ -42,7 +42,7 @@ import type { Tags } from "src/lib/classify";
  * and `pnpm data compute` recomputes the rows of older versions from the
  * inputs kept in data/inputs/.
  */
-export const TAXONOMY_VERSION = 2;
+export const TAXONOMY_VERSION = 3;
 
 /** One tag test: a value, any of several values, a number at most `max`, or "*" for any value */
 export type TagTest = string | readonly string[] | { max: number };

@@ -6,6 +6,7 @@ import AreaTreemap from "src/components/AreaTreemap";
 import ColourMap from "src/components/ColourMap";
 import ExportBar from "src/components/ExportBar";
 import PlacePicker from "src/components/PlacePicker";
+import ProgressBars from "src/components/ProgressBars";
 import SchoolRanking from "src/components/SchoolRanking";
 import SiteNav from "src/components/SiteNav";
 import { slug } from "src/lib/download";
@@ -15,7 +16,7 @@ import { availableScenarios, SCENARIOS } from "src/lib/scenarios";
 import { TAXONOMY_VERSION } from "src/lib/taxonomy";
 import { WALK_BUFFER, WALK_KMH, WALK_METRES, WALK_MIN } from "src/lib/walk";
 import { placeAtom, scenarioAtom } from "src/store";
-import { useColourMap, useStatsLog } from "src/useResults";
+import { useColourMap, useReport, useStatsLog } from "src/useResults";
 import styles from "./App.module.css";
 
 /** Root component: the ranking of all schools, then one school's map, treemap and downloads */
@@ -48,6 +49,8 @@ export default function App() {
   const available = availableScenarios(today.data?.changes ?? []);
   const scenario = available.includes(chosen) ? chosen : "ara";
   const { data, error, isLoading } = useColourMap(scenario);
+  const { data: report } = useReport();
+  const reportSchool = report?.schools.find((s) => s.id === place.id);
   const svgRef = useRef<SVGSVGElement>(null);
   const scenarioName = SCENARIOS.find((s) => s.id === scenario)!.name;
   const title = `${place.name} · ${WALK_MIN} minuts a peu${scenario === "ara" ? "" : ` · ${scenarioName}`}`;
@@ -89,6 +92,9 @@ export default function App() {
         {data && (
           <aside className={styles.side}>
             <AreaTreemap rows={splitShared(data.stats)} />
+            {report && reportSchool && (
+              <ProgressBars school={reportSchool} startMonth={report.startMonth} month={report.month} />
+            )}
             <ChangeList changes={data.changes} scenario={scenario} school={place.id} />
             <ExportBar
               result={data}

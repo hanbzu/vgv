@@ -4,6 +4,7 @@ import { addStripes, categoryFill } from "src/components/stripes";
 import { LABELS, LIGHT } from "src/lib/categories";
 import { rankBars, type Segment } from "src/lib/ranking";
 import type { StatRow } from "src/lib/stats";
+import { shortName as short } from "src/lib/places";
 import styles from "./index.module.css";
 
 export type School = { id: string; name: string; stats: StatRow[] };
@@ -15,13 +16,6 @@ const ROW = 30;
 
 const pct = (share: number) => `${Math.round(share * 100)} %`;
 const ha = (v: number) => `${v.toFixed(1).replace(".", ",")} ha`;
-
-/** Shortens a school name for the chart: "Escola La Floresta (La Floresta)" → "La Floresta", "Institut Arnau Cadell" → "Ins Arnau Cadell" */
-const short = (name: string) =>
-  name
-    .replace(/^Escola /, "")
-    .replace(/^Institut (?!Escola)/, "Ins ")
-    .replace(/ \(.*\)$/, "");
 
 /**
  * Schools ranked by hectares of car space within a 5-minute walk (least

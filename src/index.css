@@ -20,6 +20,12 @@
   --color-cat-closed: #dedbd5;
   --color-cat-gray: #7a7a7a;
 
+  /* Progress bars: where it started, today, the council's commitments, our request */
+  --color-bar-start: #d9d5cc;
+  --color-bar-now: #2f2d33;
+  --color-bar-commit: #8c8992;
+  --color-bar-ask: #d9b62c;
+
   font-family: var(--font-ui);
   line-height: 1.4;
   font-weight: 500;

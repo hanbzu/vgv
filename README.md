@@ -17,8 +17,8 @@ colour, and why, is written out in [`src/lib/classify.ts`](src/lib/classify.ts).
   to look at, A3 private), and is the ground alive (T0 living, T1 hard). Civic space is A0–A1 on any ground; usable
   green is A0–A1 on living ground.
 
-The site has two pages: the map (`index.html`) and a mapping guide for volunteers (`guia.html`), whose tables are
-generated from the taxonomy.
+The site has three pages: the map (`index.html`), a printable report (`informe.html`) and a mapping guide for
+volunteers (`guia.html`), whose tables are generated from the taxonomy.
 
 ## What it does
 
@@ -37,7 +37,13 @@ generated from the taxonomy.
    street, or on a stretch of it given by OSM way ids, in [`data/canvis.json`](data/canvis.json) (format in
    [`src/lib/scenarios.ts`](src/lib/scenarios.ts)); it shows as done once OSM has those tags. If OSM later cuts, joins
    or deletes a listed way, `pnpm data compute` fails and says which (`data/canvis.lock.json` keeps each way's ends).
-6. Downloads: map (SVG), areas (CSV), raw OSM data and osm2streets lanes (GeoJSON).
+6. Progress bars follow three indicators (`src/lib/indicators.ts`): **Pocs cotxes**, the share of street length at C0–C1;
+   **Trànsit lent**, the share at V0–V1; and **Espai per a les persones**, the share of public space that is yellow or
+   green (shared counts half). Each shows the first month of the log, today, Compromís and Demanem.
+7. Downloads: map (SVG), areas (CSV), raw OSM data and osm2streets lanes (GeoJSON).
+
+The report (`informe.html`), after the Corredor Mediterráneo's _chequeo_, prints on A4 landscape: a cover with every
+school's indicators, then one sheet per school with its three maps, bars and commitments.
 
 When colours overlap, `PRIORITY` in [`src/lib/categories.ts`](src/lib/categories.ts) decides. Alexander's page on the four colours is in `reference/` (a local link, gitignored: not ours to publish).
 
@@ -52,7 +58,8 @@ Nothing is computed in the browser: the site only reads results computed beforeh
       │  pnpm data compute  (scripts/data.ts, runs the pipeline in src/lib/ for every school)
       ▼
  data/stats.json                         the monthly log: m² per colour, school and month (committed)
- public/results/, public/stats.json      the latest month's maps and the log, for the site (built, not committed)
+ public/results/, public/stats.json,     the latest month's maps, the log and the indicators, for the site
+   public/report.json                    (built, not committed)
 ```
 
 - **Inputs, refreshed monthly** by the Data workflow (`.github/workflows/data.yml`, see

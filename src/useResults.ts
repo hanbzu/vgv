@@ -1,6 +1,6 @@
 import { useAtomValue } from "jotai";
 import useSWRImmutable from "swr/immutable";
-import type { SchoolResult, StatsLog } from "src/lib/results";
+import type { Report, SchoolResult, StatsLog } from "src/lib/results";
 import type { ScenarioId } from "src/lib/scenarios";
 import { placeAtom } from "src/store";
 
@@ -14,11 +14,20 @@ async function getJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** The current school's precomputed map for a scenario (public/results/<code>[.<scenario>].json) */
-export function useColourMap(scenario: ScenarioId = "ara") {
-  const place = useAtomValue(placeAtom);
+/** A school's precomputed map for a scenario (public/results/<code>[.<scenario>].json); nothing when `id` is null */
+export function useSchoolResult(id: string | null, scenario: ScenarioId = "ara") {
   const suffix = scenario === "ara" ? "" : `.${scenario}`;
-  return useSWRImmutable(`${BASE}results/${place.id}${suffix}.json`, getJson<SchoolResult>);
+  return useSWRImmutable(id ? `${BASE}results/${id}${suffix}.json` : null, getJson<SchoolResult>);
+}
+
+/** The current school's precomputed map for a scenario */
+export function useColourMap(scenario: ScenarioId = "ara") {
+  return useSchoolResult(useAtomValue(placeAtom).id, scenario);
+}
+
+/** Every school's indicators (public/report.json) */
+export function useReport() {
+  return useSWRImmutable(`${BASE}report.json`, getJson<Report>);
 }
 
 /** The monthly stats log (public/stats.json), for the ranking */

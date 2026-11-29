@@ -14,3 +14,10 @@ export const PLACES: Place[] = SCHOOLS;
 
 /** The school the app opens on */
 export const DEFAULT_PLACE = PLACES.find((p) => p.name === "Escola Joan Maragall")!;
+
+/** Shortens a school name for the chart: "Escola La Floresta (La Floresta)" → "La Floresta", "Institut Arnau Cadell" → "Ins Arnau Cadell" */
+export const shortName = (name: string) =>
+  name
+    .replace(/^Escola /, "")
+    .replace(/^Institut (?!Escola)/, "Ins ")
+    .replace(/ \(.*\)$/, "");

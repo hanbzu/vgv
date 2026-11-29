@@ -1,6 +1,7 @@
 import type { Category } from "src/lib/categories";
 import type { Layers } from "src/lib/compose";
 import type { MultiPolygon } from "src/lib/geo";
+import type { Indicators, StreetLengths } from "src/lib/indicators";
 import type { MapResult } from "src/lib/pipeline";
 import type { ChangeStatus, ScenarioId } from "src/lib/scenarios";
 
@@ -10,6 +11,7 @@ import type { ChangeStatus, ScenarioId } from "src/lib/scenarios";
  *
  *   data/stats.json                  the monthly log, committed: m² per colour, per school and month
  *   public/stats.json                a copy, for the ranking
+ *   public/report.json               every school's indicators: first month, latest, scenarios
  *   public/results/<code>.json       one school's current map (the latest month)
  *   public/results/<code>.compromis.json, <code>.demanem.json   the same with data/canvis.json applied (scenarios.ts)
  *   public/results/<code>.lanes.geojson, <code>.osm.gz   its osm2streets lanes and raw OSM, for download
@@ -31,7 +33,24 @@ export type SchoolResult = Omit<MapResult, "lanes" | "center"> & {
 };
 
 /** One school in one month of the log */
-export type LogEntry = { taxonomyVersion: number; m2: Partial<Record<Category, number>> };
+export type LogEntry = {
+  taxonomyVersion: number;
+  m2: Partial<Record<Category, number>>;
+  /** Missing in rows computed before taxonomy v3 */
+  streets?: StreetLengths;
+};
+
+/** One school in the report: its indicators at the start of the log, today and in each scenario */
+export type ReportSchool = {
+  id: string;
+  name: string;
+  start?: Indicators;
+  scenarios: Partial<Record<ScenarioId, Indicators>>;
+  changes: ChangeStatus[];
+};
+
+/** public/report.json: what the report page and the progress bars read */
+export type Report = { month: string; startMonth: string; schools: ReportSchool[] };
 
 /** The monthly stats log */
 export type StatsLog = {

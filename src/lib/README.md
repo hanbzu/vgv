@@ -24,6 +24,7 @@ kept in `data/inputs/`, and the site only reads the results (`results.ts`).
               the rest → residual (Sense dades)
                  ▼  Layers = { category → MultiPolygon }
  stats.ts     m² and % per category, CSV
+ indicators.ts  street length per cars/speed level within the study area; the report's three indicators
  ranking.ts   all schools' stats → one stacked bar each, ranked by hectares
 ```
 

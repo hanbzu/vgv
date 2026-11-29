@@ -1,0 +1,77 @@
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.measure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.name {
+  margin: 0 0 0.15rem;
+  font-size: 0.8rem;
+}
+
+.what {
+  font-weight: 400;
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+}
+
+.label {
+  color: var(--color-text-muted);
+}
+
+/* The bar runs to 100 % of the track; its value is written just past its end */
+.track {
+  display: flex;
+  align-items: center;
+  height: 1.4em;
+  margin-right: 7.5em;
+  background: var(--color-hover);
+}
+
+.bar {
+  flex: none;
+  height: 100%;
+  min-width: 1px;
+}
+
+.value {
+  flex: none;
+  padding-left: 0.3rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.start {
+  background: var(--color-bar-start);
+}
+
+.now {
+  background: var(--color-bar-now);
+}
+
+.commit {
+  background: var(--color-bar-commit);
+}
+
+.ask {
+  background: var(--color-bar-ask);
+}
+
+.none {
+  font-style: italic;
+  color: var(--color-text-muted);
+}

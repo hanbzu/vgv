@@ -11,7 +11,8 @@
  *   data/schools.json ──┐
  *   data/inputs/<month>/<code>.osm.gz ───────────┐
  *   data/inputs/<month>/<code>.catastro.xml.gz ──┴─▶ computeMap ─┬─▶ data/stats.json (every month: the log)
- *                                                                └─▶ public/results/ (latest month: the maps)
+ *                                                                ├─▶ public/results/ (latest month: the maps)
+ *                                                                └─▶ public/report.json (indicators for the report)
  *   data/canvis.json ─▶ applied to the latest month's OSM ─▶ computeMap ─▶ public/results/<code>.<scenario>.json
  *
  * `compute` is incremental: a month already in the log with the current
@@ -25,7 +26,17 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { JSDOM } from "jsdom";
 import { fetchBlocksXml } from "src/lib/catastro";
 import { blocksBox, computeMap, OSM_HALF_SIDE } from "src/lib/pipeline";
-import { needsComputing, roundLayers, roundMultiPolygon, type SchoolResult, type StatsLog } from "src/lib/results";
+import type { Category } from "src/lib/categories";
+import { indicators } from "src/lib/indicators";
+import {
+  needsComputing,
+  roundLayers,
+  roundMultiPolygon,
+  type Report,
+  type ReportSchool,
+  type SchoolResult,
+  type StatsLog,
+} from "src/lib/results";
 import { loadStreetsWasm } from "src/lib/streets";
 import { applyChanges, changesFor, type Change, type ScenarioId, type WayEnds } from "src/lib/scenarios";
 import { TAXONOMY_VERSION } from "src/lib/taxonomy";
@@ -38,6 +49,10 @@ const PUBLIC = "public";
 const RESULTS = join(PUBLIC, "results");
 /** End points of the OSM ways data/canvis.json names, to notice when OSM cuts them (scenarios.ts) */
 const LOCK = join(DATA, "canvis.lock.json");
+
+/** A map's m² per colour, rounded, as the log keeps them */
+const m2Of = (r: { stats: { category: Category; m2: number }[] }) =>
+  Object.fromEntries(r.stats.map((x) => [x.category, Math.round(x.m2)]));
 
 /** Reads a JSON file */
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
@@ -88,6 +103,7 @@ async function compute(all: boolean): Promise<void> {
   const log: StatsLog = existsSync(LOG) ? readJson<StatsLog>(LOG) : { months: {} };
   const list = schools();
   const changes = readJson<Change[]>(join(DATA, "canvis.json"));
+  const report: ReportSchool[] = [];
   let lock: WayEnds = existsSync(LOCK) ? readJson<WayEnds>(LOCK) : {};
   const problems: string[] = [];
   mkdirSync(RESULTS, { recursive: true });
@@ -125,7 +141,8 @@ async function compute(all: boolean): Promise<void> {
       const result = await computeMap({ ...inputs, osmXml });
       entry.schools[s.id] = {
         taxonomyVersion: TAXONOMY_VERSION,
-        m2: Object.fromEntries(result.stats.map((r) => [r.category, Math.round(r.m2)])),
+        m2: m2Of(result),
+        streets: result.streets,
       };
       console.log(`${month} ${s.name}`);
 
@@ -155,17 +172,33 @@ async function compute(all: boolean): Promise<void> {
         if (scenario === "ara") writeJson(join(RESULTS, `${s.id}.lanes.geojson`), lanes);
       };
       write("ara", result);
+      const school: ReportSchool = {
+        id: s.id,
+        name: s.name,
+        scenarios: { ara: indicators(m2Of(result), result.streets) },
+        changes: status,
+      };
+      report.push(school);
       copyFileSync(osmFile, join(RESULTS, `${s.id}.osm.gz`));
       for (const scenario of ["compromis", "demanem"] as const) {
         const these = changesFor(changes, s.id, scenario);
         if (!these.length) continue;
-        write(scenario, await computeMap({ ...inputs, osmXml: applyChanges(osmXml, these, lock).xml }));
+        const r = await computeMap({ ...inputs, osmXml: applyChanges(osmXml, these, lock).xml });
+        write(scenario, r);
+        school.scenarios[scenario] = indicators(m2Of(r), r.streets);
         console.log(`  ${scenario}: ${these.length} canvis`);
       }
     }
   }
   writeJson(LOG, log, true);
   writeJson(join(PUBLIC, "stats.json"), log);
+  // The first month of the log with street lengths is where progress is counted from
+  const startMonth = months.find((m) => Object.values(log.months[m]?.schools ?? {}).some((e) => e.streets)) ?? latest;
+  for (const school of report) {
+    const first = log.months[startMonth]?.schools[school.id];
+    if (first?.streets) school.start = indicators(first.m2, first.streets);
+  }
+  writeJson(join(PUBLIC, "report.json"), { month: latest, startMonth, schools: report } satisfies Report);
   writeJson(LOCK, Object.fromEntries(Object.entries(lock).sort()), true);
   if (problems.length)
     throw new Error(
