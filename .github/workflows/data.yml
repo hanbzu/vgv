@@ -1,0 +1,78 @@
+# Keeps the data up to date and the monthly stats log growing.
+#
+#   refresh    (monthly, or by hand) downloads this month's inputs into
+#              data/inputs/<YYYY-MM>/: OSM from Geofabrik's Catalonia extract,
+#              blocks from the Catastro. A second refresh in the same month
+#              replaces that month's inputs.
+#   recompute  (by hand) downloads nothing; recomputes every month of
+#              data/stats.json from the stored inputs, e.g. after bumping
+#              TAXONOMY_VERSION.
+#
+# Both commit what changed and then start the Pages workflow (a push made by
+# a workflow doesn't start other workflows by itself).
+#
+#   gh workflow run Data -f action=refresh
+#   gh workflow run Data -f action=recompute
+name: Data
+
+on:
+  schedule:
+    # 06:00 UTC on the 2nd of each month
+    - cron: "0 6 2 * *"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "refresh: download this month's inputs; recompute: only recompute the stats"
+        type: choice
+        options: [refresh, recompute]
+        default: refresh
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: data
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    env:
+      ACTION: ${{ inputs.action || 'refresh' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Set up uv
+        if: env.ACTION == 'refresh'
+        uses: astral-sh/setup-uv@v10
+      - name: Download this month's inputs
+        if: env.ACTION == 'refresh'
+        run: |
+          month=$(date -u +%Y-%m)
+          curl -fsSL -o "$RUNNER_TEMP/cataluna.osm.pbf" https://download.geofabrik.de/europe/spain/cataluna-latest.osm.pbf
+          uv run scripts/osm_snapshots.py "$RUNNER_TEMP/cataluna.osm.pbf" "data/inputs/$month"
+          pnpm data fetch-catastro "$month"
+
+      - name: Compute the stats log
+        run: pnpm data compute ${{ env.ACTION == 'recompute' && '--all' || '' }}
+
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$ACTION" = refresh ]; then msg="Refresh data for $(date -u +%Y-%m)"; else msg="Recompute the stats log"; fi
+          git commit -m "$msg"
+          git push
+          gh workflow run Pages
