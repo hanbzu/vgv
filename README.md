@@ -5,11 +5,17 @@ of yellow, green, gray, and red" (_The Nature of Order_). It started with Escola
 public schools: the 12 primaries (Institut Escola Catalunya among them) and 4 secondaries (the CAR's institute left
 out: it isn't a neighbourhood school).
 
-The ground is coloured by who gets to use it: Vermell (cars), Groc (people), Verd (plants), Gris (buildings and
-structures), Compartit (cars and people on equal terms) and Privat (ground no OSM feature claims). Which OSM tags give
-which colour, and why, is written out in [`src/lib/classify.ts`](src/lib/classify.ts). For streets, the colour comes
-from the street taxonomy in [`src/lib/taxonomy.ts`](src/lib/taxonomy.ts): how many cars can be there (C0–C3) and how
-fast they can actually go (V0–V2), the Revolta Escolar's two goals.
+The ground is coloured by who gets to use it: Vermell (cars), Groc (people), Verd (living ground people can get into),
+Gris (buildings and railways), Gris clar (ground you can't walk into: private plots and yards, and open ground that is private or only to look at), Compartit (cars and
+people on equal terms) and Sense dades (ground nothing describes, outside any Catastro block, in gray stripes). Which OSM tags give which
+colour, and why, is written out in [`src/lib/classify.ts`](src/lib/classify.ts). Two taxonomies in
+[`src/lib/taxonomy.ts`](src/lib/taxonomy.ts) do the judging:
+
+- **Streets:** how many cars can be there (C0–C3) and how fast they can actually go (V0–V2), the Revolta Escolar's two
+  goals.
+- **Open ground** (squares, parks, lawns, fields): can people get in and stay (A0 open, A1 with opening hours, A2 only
+  to look at, A3 private), and is the ground alive (T0 living, T1 hard). Civic space is A0–A1 on any ground; usable
+  green is A0–A1 on living ground.
 
 The site has two pages: the map (`index.html`) and a mapping guide for volunteers (`guia.html`), whose tables are
 generated from the taxonomy.
@@ -23,7 +29,7 @@ generated from the taxonomy.
    either side (`src/lib/walk.ts`). The walk starts on the town's main network, not on a stray path or private drive
    that happens to be closer.
 4. The app draws a scaled colour map, the area in hectares and a treemap of each colour's share. A switch, on by
-   default, leaves out Gris and Privat so the treemap splits the public space only. In the treemap, Compartit
+   default, leaves out Gris, Gris clar and Sense dades so the treemap splits the public space only. In the treemap, Compartit
    counts half for cars and half for people.
 5. Downloads: map (SVG), areas (CSV), raw OSM data and osm2streets lanes (GeoJSON).
 
@@ -60,7 +66,11 @@ Nothing is computed in the browser: the site only reads results computed beforeh
   ≈2.2 m parking, so red is somewhat overcounted. Check on the ground.
 - Carriageway widths are osm2streets' estimates; untagged verges and medians count as yellow.
 - Railways in tunnels don't count.
-- Privat also takes in untagged school yards and, outside town, unmapped fields and woods.
+- Ground OSM doesn't describe counts as Gris clar when it lies inside a Catastro block (private plots: yards,
+  gardens, unbuilt lots, unmapped buildings), and as Sense dades outside every block (mostly unmapped fields and woods
+  at the edge of town). An unmapped public park inside a block would wrongly count as Gris clar: map it.
+- Roundabout centres and fenced lawns count as green until someone tags them `access=no` in OSM (see the guide).
+- School yards and farmland count as Gris clar (A3) unless tagged with `opening_hours` or `access=yes`.
 
 ## To do
 

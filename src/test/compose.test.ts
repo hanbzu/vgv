@@ -54,6 +54,19 @@ describe("compose", () => {
     expect(multiPolygonArea(layers.green)).toBeCloseTo(100);
   });
 
+  it("lets closed ground give way to everything else", () => {
+    // A roundabout centre overlapping the carriageway around it by 2 m
+    const layers = compose(
+      [
+        { category: "closed", polygon: rect(-5, -5, 1, 5) },
+        { category: "red", polygon: rect(-1, -5, 5, 5) },
+      ],
+      [studySquare(10)],
+    );
+    expect(multiPolygonArea(layers.red)).toBeCloseTo(60);
+    expect(multiPolygonArea(layers.closed)).toBeCloseTo(40);
+  });
+
   it("skips a broken polygon instead of failing the whole map", () => {
     const broken: Polygon = [[[0, 0]]];
     const layers = compose(
@@ -73,7 +86,14 @@ describe("compose with Catastro blocks", () => {
     const footway = { category: "yellow" as const, polygon: rect(-1, -50, 1, 50), street: true };
     const layers = compose([footway], [studySquare(100)], blocks);
     expect(multiPolygonArea(layers.yellow)).toBeCloseTo(800, -1);
-    expect(multiPolygonArea(layers.residual)).toBeCloseTo(9200, -1);
+  });
+
+  it("counts unclaimed ground inside a block as not accessible, and only the rest as no data", () => {
+    // A block on the west half; the east half has nothing mapped and no block
+    const blocks = [rect(-50, -50, 0, 50)];
+    const layers = compose([], [studySquare(100)], blocks);
+    expect(multiPolygonArea(layers.closed)).toBeCloseTo(5000, -1);
+    expect(multiPolygonArea(layers.residual)).toBeCloseTo(5000, -1);
   });
 
   it("fills the strip between the carriageway and the block line on both sides", () => {

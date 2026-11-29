@@ -1,5 +1,6 @@
 import type { Ref } from "react";
-import { LABELS, LEGEND_ORDER } from "src/lib/categories";
+import { categoryFill, stripeId } from "src/components/stripes";
+import { LABELS, LEGEND_ORDER, STRIPES, type Category } from "src/lib/categories";
 import type { Layers } from "src/lib/compose";
 import { toPathData, type MultiPolygon } from "src/lib/geo";
 import styles from "./index.module.css";
@@ -11,9 +12,6 @@ type Props = {
   title?: string;
   ref?: Ref<SVGSVGElement>;
 };
-
-/** Id of the red-and-yellow stripe pattern that fills shared space */
-const SHARED = "vgv-shared-stripes";
 
 /** Metres of empty margin around the study area */
 const PAD = 10;
@@ -35,18 +33,27 @@ export default function ColourMap({ layers, area, title, ref }: Props) {
     >
       {title && <title>{title}</title>}
       <defs>
-        {/* Diagonal stripes, 2 m red then 2 m yellow: space shared by cars and people */}
-        <pattern id={SHARED} patternUnits="userSpaceOnUse" width={4} height={4} patternTransform="rotate(45)">
-          <rect width={4} height={4} fill="var(--color-cat-yellow)" />
-          <rect width={2} height={4} fill="var(--color-cat-red)" />
-        </pattern>
+        {/* Diagonal stripes, 2 m of each colour: shared space (red and yellow), no data (two grays) */}
+        {(Object.entries(STRIPES) as [Category, readonly [string, string]][]).map(([c, [a, b]]) => (
+          <pattern
+            key={c}
+            id={stripeId("map", c)}
+            patternUnits="userSpaceOnUse"
+            width={4}
+            height={4}
+            patternTransform="rotate(45)"
+          >
+            <rect width={4} height={4} fill={`var(${b})`} />
+            <rect width={2} height={4} fill={`var(${a})`} />
+          </pattern>
+        ))}
       </defs>
       {LEGEND_ORDER.map((c) => (
         <path
           key={c}
           data-category={c}
           d={toPathData(layers[c] ?? [])}
-          fill={c === "shared" ? `url(#${SHARED})` : `var(--color-cat-${c})`}
+          fill={categoryFill("map", c)}
           fillRule="evenodd"
         >
           <title>{LABELS[c]}</title>

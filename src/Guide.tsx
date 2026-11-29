@@ -1,7 +1,7 @@
 import SiteNav from "src/components/SiteNav";
 import TaxonomyTable from "src/components/TaxonomyTable";
 import { SHORT_LABELS } from "src/lib/categories";
-import { CALMING_NAMES, CARS, SPEED, STREET_COLOUR } from "src/lib/taxonomy";
+import { ACCESS, CALMING_NAMES, CARS, GROUND, OPEN_GROUND_COLOUR, SPEED, STREET_COLOUR } from "src/lib/taxonomy";
 import { WALK_MIN } from "src/lib/walk";
 import styles from "./Guide.module.css";
 
@@ -128,6 +128,65 @@ export default function Guide() {
       </ul>
       <p>
         És la feina on StreetComplete va millor: la capa d'aparcament us deixa marcar cada costat del carrer amb un toc.
+      </p>
+
+      <h2>Espais que no són carrer</h2>
+      <p>
+        Places, parcs, parcs infantils, gespes i camps es miren amb dues preguntes més: si s'hi pot entrar i estar-s'hi,
+        i si el terra és viu. D'aquí surten les dues coses que mesurem: quant espai cívic hi ha per caminar i
+        estar-s'hi, i quant verd s'hi pot fer servir de debò.
+      </p>
+
+      <h3>Eix A. {ACCESS.question}</h3>
+      <TaxonomyTable axis={ACCESS} />
+      <p>
+        <strong>Centres de rotonda i mitjanes:</strong> si no s'hi pot entrar, afegiu <code>access=no</code> a l'àrea
+        (per exemple, a la gespa amb <code>landuse=grass</code>). Un parc amb tanca i horari porta{" "}
+        <code>opening_hours</code>, copiat del cartell de la porta.
+      </p>
+
+      <h3>Eix T. {GROUND.question}</h3>
+      <TaxonomyTable axis={GROUND} />
+      <p>
+        Els camins d'un parc ja hi són com a <code>highway=footway</code> i compten com a groc; el parc mateix compta
+        com a terra viva.
+      </p>
+
+      <h3>De l'espai al color</h3>
+      <table className={styles.matrix}>
+        <thead>
+          <tr>
+            <th />
+            {GROUND.levels.map((g) => (
+              <th key={g.id} scope="col">
+                {g.id} {g.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {ACCESS.levels.map((a) => (
+            <tr key={a.id}>
+              <th scope="row">
+                {a.id} {a.name}
+              </th>
+              {GROUND.levels.map((g) => {
+                const colour = OPEN_GROUND_COLOUR[a.id][g.id];
+                return (
+                  <td key={g.id} className={styles[colour]}>
+                    {SHORT_LABELS[colour]}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        El terreny que cap element d'OSM no descriu compta com a no accessible si és dins d'una illa del Cadastre
+        (patis, jardins i solars privats). Una plaça o un parc públic dins d'una illa que no sigui a OSM també sortiria
+        gris: cal dibuixar-lo. Fora de les illes, el terreny sense descriure surt a ratlles grises, <em>Sense dades</em>
+        .
       </p>
 
       <h2>Bones pràctiques en editar OSM</h2>

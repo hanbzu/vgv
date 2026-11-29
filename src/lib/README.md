@@ -14,13 +14,14 @@ kept in `data/inputs/`, and the site only reads the results (`results.ts`).
  osm2streets WASM               osmtogeojson                   walkable ways → graph,
  lanes + intersections          buildings, parks, car parks…   Dijkstra 375 m from the centre,
       │  classifyLane /              │  classifyArea             buffer 25 m, fill holes
-      │  classifyIntersection        │                              │ study area
-      │  (carriageway: taxonomy.ts,  │                              │
-      │   cars C0–C3 × speed V0–V2)  │                              │
+      │  classifyIntersection        │  (open ground: taxonomy.ts,  │ study area
+      │  (carriageway: taxonomy.ts,  │   access A0–A3 × ground      │
+      │   cars C0–C3 × speed V0–V2)  │   T0–T1)                     │
       └──────────┬───────────────────┴──────────────────────────────┘
                  ▼  Piece[] = { category, polygon in metres }
  compose.ts   flatten by PRIORITY, clip to the study area; unclaimed ground between a
-              street and a block → yellow (shared beside shared streets); the rest → residual
+              street and a block → yellow (shared beside shared streets); inside a block → closed;
+              the rest → residual (Sense dades)
                  ▼  Layers = { category → MultiPolygon }
  stats.ts     m² and % per category, CSV
  ranking.ts   all schools' stats → one stacked bar each, ranked by hectares
@@ -30,8 +31,9 @@ kept in `data/inputs/`, and the site only reads the results (`results.ts`).
 
 - **Coordinates** (`geo.ts`): lon/lat is projected to local metres around the centre, with y pointing south so it can
   be drawn in SVG directly.
-- **Categories and priority** (`categories.ts`): where pieces overlap, gray > red > shared > yellow > green. A
-  building wins over a sidewalk osm2streets drew too wide, and a road wins over the footway that crosses it.
+- **Categories and priority** (`categories.ts`): where pieces overlap, gray > red > shared > yellow > green > closed.
+  A building wins over a sidewalk osm2streets drew too wide, and a road wins over the footway that crosses it. Closed
+  ground (light gray) comes last: a roundabout's lawn gives way to the carriageway.
 - **Classification rules** (`classify.ts`): plain functions from OSM tags or lane types to a category. To change
   what counts as which colour, start here. If the change should change the numbers, bump `TAXONOMY_VERSION` in
   `taxonomy.ts` and recompute the log (`pnpm data compute --all`).

@@ -42,9 +42,9 @@ import type { Tags } from "src/lib/classify";
  * and `pnpm data compute` recomputes the rows of older versions from the
  * inputs kept in data/inputs/.
  */
-export const TAXONOMY_VERSION = 1;
+export const TAXONOMY_VERSION = 2;
 
-/** One tag test: a value, any of several values, or a number at most `max` */
+/** One tag test: a value, any of several values, a number at most `max`, or "*" for any value */
 export type TagTest = string | readonly string[] | { max: number };
 export type Match = Readonly<Record<string, TagTest>>;
 
@@ -162,6 +162,136 @@ export const STREET_COLOUR: Readonly<Record<CarLevel, Readonly<Record<SpeedLevel
   C3: { V0: "shared", V1: "red", V2: "red" },
 };
 
+// # The open-ground taxonomy
+//
+// Ground that isn't street (squares, parks, playgrounds, lawns, fields) is
+// asked two other questions: can people get in and stay, and is the ground
+// alive? From them come the two things we measure: civic space for walking
+// and being there (A0–A1, any ground), and accessible living green (A0–A1
+// on T0).
+//
+//   ACCESS   A0 open · A1 with opening hours · A2 only to look at · A3 private
+//   GROUND   T0 living ground · T1 hard ground
+//
+// Only areas that are open ground (OPEN_GROUND) are placed on these axes.
+// Buildings, car parks and street areas are decided in classify.ts.
+
+/** Living ground as `leisure=*`: parks and gardens */
+const LIVING_LEISURE = ["park", "garden", "nature_reserve", "dog_park"];
+
+/** Living ground as `landuse=*`: anything that grows, farmed or not */
+const LIVING_LANDUSE = [
+  "grass",
+  "forest",
+  "meadow",
+  "recreation_ground",
+  "village_green",
+  "allotments",
+  "orchard",
+  "vineyard",
+  "farmland",
+  "flowerbed",
+];
+
+/** Living ground as `natural=*` */
+const LIVING_NATURAL = ["wood", "scrub", "grassland", "heath", "tree_row"];
+
+/** The areas placed on the open-ground axes: any one of these matches */
+export const OPEN_GROUND: readonly Match[] = [
+  { place: "square" },
+  { railway: "platform" },
+  { leisure: [...LIVING_LEISURE, "playground", "pitch", "schoolyard", "track", "sports_centre"] },
+  { landuse: LIVING_LANDUSE },
+  { natural: LIVING_NATURAL },
+];
+
+// ## Axis A: can people get in and stay
+
+export type AccessLevel = "A0" | "A1" | "A2" | "A3";
+
+export const ACCESS: Axis<AccessLevel> = {
+  name: "Accés",
+  question: "Hi pot entrar i estar-s'hi tothom?",
+  levels: [
+    { id: "A0", name: "Obert", onTheGround: "Plaça, parc o bosc on es pot entrar a qualsevol hora" },
+    { id: "A1", name: "Amb horari", onTheGround: "Parc tancat amb tanca i horari, o pati d'escola obert fora d'hores" },
+    {
+      id: "A2",
+      name: "Només per mirar",
+      onTheGround: "Centre d'una rotonda, mitjana o gespa tancada: públic, però no s'hi pot entrar",
+    },
+    { id: "A3", name: "Privat", onTheGround: "Jardí o pati privat, pati d'escola tancat, camp de conreu" },
+  ],
+  rules: [
+    { level: "A3", way: { access: ["private", "customers"] } },
+    { level: "A2", way: { access: "no" } },
+    { level: "A1", way: { opening_hours: "*" } },
+    { level: "A0", way: { access: ["yes", "permissive"] } },
+    // Closed to the public unless tagged open above
+    { level: "A3", way: { leisure: "schoolyard" } },
+    { level: "A3", way: { landuse: ["farmland", "orchard", "vineyard", "allotments"] } },
+  ],
+  otherwise: "A0",
+};
+
+// ## Axis T: is the ground alive
+
+export type GroundLevel = "T0" | "T1";
+
+export const GROUND: Axis<GroundLevel> = {
+  name: "Terra",
+  question: "El terra és viu?",
+  levels: [
+    { id: "T0", name: "Terra viva", onTheGround: "Gespa, terra, sorra, bosc o matolls: hi creix alguna cosa" },
+    {
+      id: "T1",
+      name: "Superfície dura",
+      onTheGround: "Paviment, asfalt, sauló compactat, cautxú o gespa artificial",
+    },
+  ],
+  rules: [
+    {
+      level: "T1",
+      way: {
+        surface: [
+          "paved",
+          "asphalt",
+          "concrete",
+          "concrete:plates",
+          "paving_stones",
+          "sett",
+          "compacted",
+          "fine_gravel",
+          "gravel",
+          "rubber",
+          "tartan",
+          "acrylic",
+          "artificial_turf",
+          "wood",
+        ],
+      },
+    },
+    { level: "T0", way: { surface: ["unpaved", "grass", "dirt", "earth", "ground", "sand", "mud", "woodchips"] } },
+    { level: "T0", way: { leisure: LIVING_LEISURE } },
+    { level: "T0", way: { landuse: LIVING_LANDUSE } },
+    { level: "T0", way: { natural: LIVING_NATURAL } },
+  ],
+  otherwise: "T1",
+};
+
+// ## The open ground's colour
+//
+// Ground people can get into is theirs: green where it is alive, yellow
+// where it is hard. Ground nobody can get into is closed (light gray),
+// whatever grows on it: a roundabout's lawn is not a park.
+
+export const OPEN_GROUND_COLOUR: Readonly<Record<AccessLevel, Readonly<Record<GroundLevel, Category>>>> = {
+  A0: { T0: "green", T1: "yellow" },
+  A1: { T0: "green", T1: "yellow" },
+  A2: { T0: "closed", T1: "closed" },
+  A3: { T0: "closed", T1: "closed" },
+};
+
 // ## The interpreter
 
 /** Who may drive in: the most specific of motor_vehicle, vehicle and access */
@@ -172,6 +302,7 @@ function motorAccess(tags: Tags): string | undefined {
 /** True when a tag value passes a tag test */
 function passes(value: string | undefined, test: TagTest): boolean {
   if (value === undefined) return false;
+  if (test === "*") return true;
   if (typeof test === "string") return value === test;
   if ("max" in test) return Number.parseFloat(value) <= test.max;
   return test.includes(value);
@@ -207,9 +338,18 @@ export const streetColour = (cars: CarLevel, speed: SpeedLevel): Category => STR
 /** The colour of a street's carriageway, straight from its tags */
 export const carriagewayColour = (street: Street): Category => streetColour(carLevel(street), speedLevel(street));
 
+/** True when an area is open ground, to be placed on the access and ground axes */
+export const isOpenGround = (tags: Tags): boolean => OPEN_GROUND.some((m) => matches(tags, m));
+
+/** The colour of an open-ground area, straight from its tags */
+export function openGroundColour(tags: Tags): Category {
+  const area = { tags, nodes: [] };
+  return OPEN_GROUND_COLOUR[levelOn(ACCESS, area)][levelOn(GROUND, area)];
+}
+
 // ## Spelling rules out for people (the guide's tables)
 
-/** One tag test as a mapper would write it: `k=v`, `k=a|b`, `k ≤ 3` */
+/** One tag test as a mapper would write it: `k=v`, `k=a|b`, `k ≤ 3`, `k=*` */
 function describeTest(key: string, test: TagTest): string {
   if (typeof test === "string") return `${key}=${test}`;
   if ("max" in test) return `${key} ≤ ${test.max}`;

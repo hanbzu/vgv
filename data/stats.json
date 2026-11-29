@@ -4,178 +4,194 @@
       "osmDate": "2026-11-26",
       "schools": {
         "08064118": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 54193,
             "shared": 0,
             "yellow": 30281,
-            "green": 29233,
-            "residual": 74567,
+            "green": 26727,
+            "residual": 562,
+            "closed": 76510,
             "gray": 29419
           }
         },
         "08041234": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 46973,
             "shared": 407,
-            "yellow": 33234,
-            "green": 26232,
-            "residual": 77342,
+            "yellow": 32830,
+            "green": 26636,
+            "residual": 72,
+            "closed": 77270,
             "gray": 51973
           }
         },
         "08059871": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 36170,
             "shared": 0,
             "yellow": 29873,
-            "green": 34000,
-            "residual": 39590,
+            "green": 33777,
+            "residual": 234,
+            "closed": 39578,
             "gray": 28468
           }
         },
         "08026087": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 35455,
             "shared": 1149,
             "yellow": 14964,
             "green": 49938,
-            "residual": 68133,
+            "residual": 95,
+            "closed": 68037,
             "gray": 4926
           }
         },
         "08038260": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 59446,
             "shared": 381,
             "yellow": 28332,
             "green": 11597,
-            "residual": 60937,
+            "residual": 113,
+            "closed": 60822,
             "gray": 109082
           }
         },
         "08025824": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 11088,
             "shared": 0,
             "yellow": 6919,
             "green": 78562,
-            "residual": 22113,
+            "residual": 15342,
+            "closed": 6771,
             "gray": 364
           }
         },
         "08075268": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 38550,
             "shared": 182,
             "yellow": 39913,
-            "green": 45193,
-            "residual": 57752,
+            "green": 44549,
+            "residual": 708,
+            "closed": 57686,
             "gray": 13098
           }
         },
         "08062641": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 40207,
             "shared": 1730,
             "yellow": 42366,
-            "green": 47220,
-            "residual": 58639,
+            "green": 46577,
+            "residual": 1997,
+            "closed": 57284,
             "gray": 15707
           }
         },
         "08025927": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 46747,
             "shared": 0,
-            "yellow": 26128,
-            "green": 42754,
-            "residual": 85320,
+            "yellow": 21465,
+            "green": 43275,
+            "residual": 486,
+            "closed": 88976,
             "gray": 58598
           }
         },
         "08026026": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 38355,
             "shared": 0,
             "yellow": 12437,
             "green": 40242,
-            "residual": 20069,
+            "residual": 2007,
+            "closed": 18061,
             "gray": 15336
           }
         },
         "08061178": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 27683,
             "shared": 2052,
-            "yellow": 18442,
+            "yellow": 18054,
             "green": 99533,
-            "residual": 40843,
+            "residual": 0,
+            "closed": 41230,
             "gray": 2654
           }
         },
         "08077058": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 54281,
             "shared": 1152,
             "yellow": 26386,
-            "green": 18772,
-            "residual": 138770,
+            "green": 15414,
+            "residual": 32,
+            "closed": 142093,
             "gray": 7330
           }
         },
         "08046670": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 61369,
             "shared": 0,
             "yellow": 26452,
             "green": 18405,
-            "residual": 111217,
+            "residual": 41,
+            "closed": 111173,
             "gray": 43742
           }
         },
         "08031873": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 17839,
             "shared": 5138,
             "yellow": 7499,
             "green": 12009,
-            "residual": 57315,
+            "residual": 0,
+            "closed": 57315,
             "gray": 10999
           }
         },
         "08054873": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 50531,
             "shared": 252,
-            "yellow": 28501,
-            "green": 30501,
-            "residual": 63845,
+            "yellow": 28098,
+            "green": 30905,
+            "residual": 235,
+            "closed": 63609,
             "gray": 57897
           }
         },
         "08031861": {
-          "taxonomyVersion": 1,
+          "taxonomyVersion": 2,
           "m2": {
             "red": 23257,
             "shared": 0,
             "yellow": 16406,
             "green": 48053,
-            "residual": 18723,
+            "residual": 294,
+            "closed": 18428,
             "gray": 14333
           }
         }

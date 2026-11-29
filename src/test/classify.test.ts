@@ -68,3 +68,29 @@ describe("classifyArea", () => {
     expect(classifyArea({ landuse: "residential" })).toBeNull();
   });
 });
+
+describe("classifyArea on open ground (access × ground)", () => {
+  it("counts green only where people can get in", () => {
+    expect(classifyArea({ leisure: "park" })).toBe("green");
+    expect(classifyArea({ leisure: "park", opening_hours: "08:00-21:00" })).toBe("green");
+    expect(classifyArea({ landuse: "grass", access: "no" })).toBe("closed");
+    expect(classifyArea({ leisure: "garden", access: "private" })).toBe("closed");
+  });
+
+  it("counts paved open ground people can use as people's space", () => {
+    expect(classifyArea({ place: "square" })).toBe("yellow");
+    expect(classifyArea({ leisure: "playground" })).toBe("yellow");
+  });
+
+  it("lets the surface decide between living ground and hard ground", () => {
+    expect(classifyArea({ leisure: "pitch", surface: "grass" })).toBe("green");
+    expect(classifyArea({ leisure: "park", surface: "paving_stones" })).toBe("yellow");
+  });
+
+  it("treats school yards and farmland as off-limits unless tagged open", () => {
+    expect(classifyArea({ leisure: "schoolyard" })).toBe("closed");
+    expect(classifyArea({ leisure: "schoolyard", opening_hours: "Sa,Su 10:00-14:00" })).toBe("yellow");
+    expect(classifyArea({ landuse: "farmland" })).toBe("closed");
+    expect(classifyArea({ landuse: "forest" })).toBe("green");
+  });
+});

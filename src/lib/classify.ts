@@ -1,5 +1,5 @@
 import type { Category } from "src/lib/categories";
-import { carriagewayColour } from "src/lib/taxonomy";
+import { carriagewayColour, isOpenGround, openGroundColour } from "src/lib/taxonomy";
 
 /**
  * # Who is the ground given to?
@@ -17,10 +17,16 @@ import { carriagewayColour } from "src/lib/taxonomy";
  *              whose design keeps them at walking pace
  *   yellow     people: sidewalks, pedestrian streets, residents-only streets,
  *              squares, playgrounds, bike lanes
- *   green      plants: parks, gardens, grass, woods, fields
+ *   green      living ground people can get into: parks, gardens, open lawns, woods
  *   gray       buildings and other structures, including railways on the surface
+ *   closed     open ground no one from the street can use: private, or only
+ *              to look at (light gray)
  *   (null)     says nothing about who uses the ground; whatever is left
- *              unclaimed at the end becomes `residual` (Privat, see compose.ts)
+ *              unclaimed at the end becomes closed inside a Catastro block, and
+ *              `residual` (Sense dades) outside one (see compose.ts)
+ *
+ * Open ground (squares, parks, lawns, fields) is judged by the open-ground
+ * taxonomy in taxonomy.ts: access (A0–A3) × ground (T0–T1).
  *
  * When two pieces overlap, PRIORITY in categories.ts decides which one keeps
  * the ground. Here every piece is judged on its own.
@@ -124,29 +130,6 @@ export function classifyIntersection(laneCategories: Iterable<Category | null>):
 /** Paths and squares people walk or cycle on, as `highway=*` or `area:highway=*` */
 const PEOPLE_HIGHWAY = new Set(["pedestrian", "footway", "path", "steps", "cycleway"]);
 
-/** Places people use: play, sport, school yards */
-const PEOPLE_LEISURE = new Set(["playground", "pitch", "schoolyard", "track", "sports_centre"]);
-
-/** Green as `leisure=*` */
-const GREEN_LEISURE = new Set(["park", "garden", "nature_reserve", "dog_park"]);
-
-/** Green as `landuse=*`: anything that grows, farmed or not */
-const GREEN_LANDUSE = new Set([
-  "grass",
-  "forest",
-  "meadow",
-  "recreation_ground",
-  "village_green",
-  "allotments",
-  "orchard",
-  "vineyard",
-  "farmland",
-  "flowerbed",
-]);
-
-/** Green as `natural=*` */
-const GREEN_NATURAL = new Set(["wood", "scrub", "grassland", "heath", "tree_row"]);
-
 /** Category of an OSM area that is not a street lane, or null when it says nothing about who uses the ground */
 export function classifyArea(tags: Tags): Category | null {
   if (isUnderground(tags)) return null;
@@ -163,18 +146,12 @@ export function classifyArea(tags: Tags): Category | null {
   if (tags.highway && PEOPLE_HIGHWAY.has(tags.highway)) return "yellow";
   if (tags.highway === "living_street") return carriagewayColour({ tags, nodes: [] });
 
-  // Yellow: squares, platforms, playgrounds, sports grounds, school yards
-  if (tags.place === "square") return "yellow";
-  if (tags.railway === "platform") return "yellow";
-  if (tags.leisure && PEOPLE_LEISURE.has(tags.leisure)) return "yellow";
-
   // Gray: railway land (tracks, cuttings, yards)
   if (tags.landuse === "railway") return "gray";
 
-  // Green: parks, gardens, grass, woods, fields
-  if (tags.leisure && GREEN_LEISURE.has(tags.leisure)) return "green";
-  if (tags.landuse && GREEN_LANDUSE.has(tags.landuse)) return "green";
-  if (tags.natural && GREEN_NATURAL.has(tags.natural)) return "green";
+  // Open ground (squares, parks, playgrounds, lawns, fields): the open-ground
+  // taxonomy in taxonomy.ts places it on two axes, access and ground
+  if (isOpenGround(tags)) return openGroundColour(tags);
 
   return null;
 }

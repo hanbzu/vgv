@@ -36,7 +36,9 @@ const FILLS: [Category, (p: Piece) => boolean][] = [
  * With Catastro blocks (urban plots, in metres), OSM's missing street widths
  * are recovered: unclaimed ground outside the blocks and within STREET_REACH
  * of both a street and a block is the strip from kerb to plot line, so it is
- * public space: yellow, or shared along living streets. The rest stays residual.
+ * public space: yellow, or shared along living streets. Unclaimed ground inside
+ * a block is private plots, so closed (not accessible). Only the rest, outside
+ * every block, stays residual (Sense dades): ground nobody has mapped.
  *
  *        block │░░ fill ░░│ road │░░ fill ░░│ block
  */
@@ -66,6 +68,13 @@ export function compose(pieces: Piece[], area: MultiPolygon, blocks: Polygon[] =
       if (!fill.length) continue;
       own[target] = clip(ClipType.ctUnion, own[target], fill);
       residual = clip(ClipType.ctDifference, residual, fill);
+    }
+    // Unclaimed ground inside a block is inside private plots (yards, gardens,
+    // gaps between buildings): nobody from the street can use it
+    const inBlocks = residual.length ? clip(ClipType.ctIntersection, residual, blockPaths) : [];
+    if (inBlocks.length) {
+      own.closed = clip(ClipType.ctUnion, own.closed, inBlocks);
+      residual = clip(ClipType.ctDifference, residual, inBlocks);
     }
   }
 

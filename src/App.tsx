@@ -101,8 +101,10 @@ export default function App() {
                 "; les voreres i els carrers de vianants s'omplen fins a la línia de les illes del Cadastre"}
               . La zona de convivència oberta a tots els cotxes (ratllada al mapa) compta meitat per als cotxes i meitat
               per a les persones; si només hi poden entrar els veïns, compta com a groc. Les vies del tren en superfície
-              compten com a estructures, amb els edificis. El terreny que cap element d'OSM no reclama es compta com a
-              privat: sobretot patis i jardins, però també solars i, fora del nucli, camps sense cartografiar.
+              compten com a no accessibles, amb els edificis, igual que els espais privats o on no es pot entrar
+              (centres de rotonda amb access=no). El verd només compta on s'hi pot entrar. El terreny que cap element
+              d'OSM no descriu compta com a no accessible si és dins d'una illa del Cadastre (patis, jardins i solars
+              privats); fora de les illes surt ratllat en gris, sense dades: sobretot camps i boscos sense cartografiar.
             </p>
             {"error" in data.blocks && (
               <p className={styles.warning}>

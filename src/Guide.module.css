@@ -50,3 +50,18 @@
   background: var(--color-cat-yellow);
   color: var(--color-text);
 }
+
+.green {
+  background: var(--color-cat-green);
+  color: var(--color-surface);
+}
+
+.gray {
+  background: var(--color-cat-gray);
+  color: var(--color-surface);
+}
+
+.closed {
+  background: var(--color-cat-closed);
+  color: var(--color-text);
+}

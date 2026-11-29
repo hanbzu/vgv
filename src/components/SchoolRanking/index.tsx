@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as Plot from "@observablehq/plot";
+import { addStripes, categoryFill } from "src/components/stripes";
 import { LABELS, LIGHT } from "src/lib/categories";
 import { rankBars, type Segment } from "src/lib/ranking";
 import type { StatRow } from "src/lib/stats";
@@ -65,7 +66,7 @@ export default function SchoolRanking({ schools, currentId, onPick }: Props) {
           x1: "x0",
           x2: "x1",
           y: "name",
-          fill: (s: Segment) => `var(--color-cat-${s.category})`,
+          fill: (s: Segment) => categoryFill("ranking", s.category),
           stroke: "var(--color-bg)",
           strokeWidth: 1,
           title: (s: Segment) => `${s.name}\n${LABELS[s.category]}: ${ha(s.x1 - s.x0)} · ${pct(s.share)}`,
@@ -91,6 +92,7 @@ export default function SchoolRanking({ schools, currentId, onPick }: Props) {
         rect.addEventListener("click", () => id && onPick(id));
       });
     }
+    addStripes(plot as SVGSVGElement, "ranking", 8);
     ref.current?.replaceChildren(plot);
     return () => plot.remove();
   }, [schools, currentId, onPick]);
