@@ -65,7 +65,8 @@ We favour "open-hood" operation. Most things should be easily inspectable, and e
 - `src/components/`: components (no component explorer: check them in the running app)
 - `src/lib/`: pure helpers and the map pipeline (see `src/lib/README.md`)
 - `src/test/`: Vitest + Testing Library tests
-- `data/`: the schools, the monthly inputs and the stats log (see README → How it works)
+- `data/`: the schools, the commitments and requests (`canvis.json`), the monthly inputs and the stats log (see README
+  → How it works)
 - `scripts/data.ts`: fetches the Catastro inputs and computes everything (`pnpm data`, bundled for Node by
   `vite.scripts.config.ts`)
 - `scripts/osm_snapshots.py`: cuts a month's OSM inputs from Geofabrik's extract (run with `uv run`)

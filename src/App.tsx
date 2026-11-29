@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useRef } from "react";
 import { useAtom } from "jotai";
+import ChangeList from "src/components/ChangeList";
+import ScenarioToggle from "src/components/ScenarioToggle";
 import AreaTreemap from "src/components/AreaTreemap";
 import ColourMap from "src/components/ColourMap";
 import ExportBar from "src/components/ExportBar";
@@ -9,9 +11,10 @@ import SiteNav from "src/components/SiteNav";
 import { slug } from "src/lib/download";
 import { PLACES } from "src/lib/places";
 import { splitShared, statRows } from "src/lib/stats";
+import { availableScenarios, SCENARIOS } from "src/lib/scenarios";
 import { TAXONOMY_VERSION } from "src/lib/taxonomy";
 import { WALK_BUFFER, WALK_KMH, WALK_METRES, WALK_MIN } from "src/lib/walk";
-import { placeAtom } from "src/store";
+import { placeAtom, scenarioAtom } from "src/store";
 import { useColourMap, useStatsLog } from "src/useResults";
 import styles from "./App.module.css";
 
@@ -39,9 +42,15 @@ export default function App() {
     },
     [setPlace],
   );
-  const { data, error, isLoading } = useColourMap();
+  const [chosen, setScenario] = useAtom(scenarioAtom);
+  // Today's map lists the school's changes, which say which scenarios exist
+  const today = useColourMap("ara");
+  const available = availableScenarios(today.data?.changes ?? []);
+  const scenario = available.includes(chosen) ? chosen : "ara";
+  const { data, error, isLoading } = useColourMap(scenario);
   const svgRef = useRef<SVGSVGElement>(null);
-  const title = `${place.name} · ${WALK_MIN} minuts a peu`;
+  const scenarioName = SCENARIOS.find((s) => s.id === scenario)!.name;
+  const title = `${place.name} · ${WALK_MIN} minuts a peu${scenario === "ara" ? "" : ` · ${scenarioName}`}`;
 
   return (
     <div className={styles.app}>
@@ -66,7 +75,9 @@ export default function App() {
         {schools.length > 0 && <SchoolRanking schools={schools} currentId={place.id} onPick={pick} />}
       </section>
 
-      <PlacePicker />
+      <PlacePicker>
+        <ScenarioToggle value={scenario} available={available} onChange={setScenario} />
+      </PlacePicker>
 
       <main className={styles.main}>
         <section className={styles.mapCol}>
@@ -78,7 +89,12 @@ export default function App() {
         {data && (
           <aside className={styles.side}>
             <AreaTreemap rows={splitShared(data.stats)} />
-            <ExportBar result={data} svgRef={svgRef} basename={`vgv-${slug(place.name)}-${WALK_MIN}min`} />
+            <ChangeList changes={data.changes} scenario={scenario} school={place.id} />
+            <ExportBar
+              result={data}
+              svgRef={svgRef}
+              basename={`vgv-${slug(place.name)}-${WALK_MIN}min${scenario === "ara" ? "" : `-${scenario}`}`}
+            />
             <p className={styles.note}>
               Dades © col·laboradors d'OpenStreetMap (ODbL) i Direcció General del Cadastre. Dades d'OSM del{" "}
               {new Date(data.osmDate).toLocaleDateString("ca")} (Geofabrik)

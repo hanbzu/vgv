@@ -12,6 +12,7 @@
  *   data/inputs/<month>/<code>.osm.gz ───────────┐
  *   data/inputs/<month>/<code>.catastro.xml.gz ──┴─▶ computeMap ─┬─▶ data/stats.json (every month: the log)
  *                                                                └─▶ public/results/ (latest month: the maps)
+ *   data/canvis.json ─▶ applied to the latest month's OSM ─▶ computeMap ─▶ public/results/<code>.<scenario>.json
  *
  * `compute` is incremental: a month already in the log with the current
  * TAXONOMY_VERSION is skipped, except the latest, whose maps the site needs.
@@ -26,6 +27,7 @@ import { fetchBlocksXml } from "src/lib/catastro";
 import { blocksBox, computeMap, OSM_HALF_SIDE } from "src/lib/pipeline";
 import { needsComputing, roundLayers, roundMultiPolygon, type SchoolResult, type StatsLog } from "src/lib/results";
 import { loadStreetsWasm } from "src/lib/streets";
+import { applyChanges, changesFor, type Change, type ScenarioId, type WayEnds } from "src/lib/scenarios";
 import { TAXONOMY_VERSION } from "src/lib/taxonomy";
 import type { Place } from "src/lib/places";
 
@@ -34,6 +36,8 @@ const INPUTS = join(DATA, "inputs");
 const LOG = join(DATA, "stats.json");
 const PUBLIC = "public";
 const RESULTS = join(PUBLIC, "results");
+/** End points of the OSM ways data/canvis.json names, to notice when OSM cuts them (scenarios.ts) */
+const LOCK = join(DATA, "canvis.lock.json");
 
 /** Reads a JSON file */
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
@@ -83,6 +87,9 @@ async function compute(all: boolean): Promise<void> {
   const latest = months.at(-1)!;
   const log: StatsLog = existsSync(LOG) ? readJson<StatsLog>(LOG) : { months: {} };
   const list = schools();
+  const changes = readJson<Change[]>(join(DATA, "canvis.json"));
+  let lock: WayEnds = existsSync(LOCK) ? readJson<WayEnds>(LOCK) : {};
+  const problems: string[] = [];
   mkdirSync(RESULTS, { recursive: true });
 
   for (const month of months) {
@@ -108,13 +115,14 @@ async function compute(all: boolean): Promise<void> {
       const osmFile = join(dir, `${s.id}.osm.gz`);
       if (!existsSync(osmFile)) continue;
       const blocksFile = join(dir, `${s.id}.catastro.xml.gz`);
-      const result = await computeMap({
+      const osmXml = gunzipSync(readFileSync(osmFile)).toString("utf8");
+      const inputs = {
         center: s,
-        osmXml: gunzipSync(readFileSync(osmFile)).toString("utf8"),
         catastro: existsSync(blocksFile)
           ? { xml: gunzipSync(readFileSync(blocksFile)).toString("utf8") }
           : { error: catastro.errors[s.id] ?? "no s'ha descarregat" },
-      });
+      };
+      const result = await computeMap({ ...inputs, osmXml });
       entry.schools[s.id] = {
         taxonomyVersion: TAXONOMY_VERSION,
         m2: Object.fromEntries(result.stats.map((r) => [r.category, Math.round(r.m2)])),
@@ -122,25 +130,48 @@ async function compute(all: boolean): Promise<void> {
       console.log(`${month} ${s.name}`);
 
       if (month !== latest) continue;
-      const { lanes, center: _center, ...rest } = result;
-      const out: SchoolResult = {
-        ...rest,
-        area: roundMultiPolygon(rest.area),
-        layers: roundLayers(rest.layers),
-        id: s.id,
-        name: s.name,
-        month,
-        osmDate: entry.osmDate,
-        catastroDate: catastro.fetchedAt.slice(0, 10),
-        taxonomyVersion: TAXONOMY_VERSION,
+      const mine = changes.filter((c) => c.escola === s.id);
+      const applied = applyChanges(osmXml, mine, lock);
+      const status = applied.status;
+      lock = applied.ends;
+      for (const c of status) for (const p of c.problems) problems.push(`${s.name}, ${c.carrer}: ${p}`);
+      /** Writes one scenario's map for the site */
+      const write = (scenario: ScenarioId, r: typeof result) => {
+        const { lanes, center: _center, ...rest } = r;
+        const out: SchoolResult = {
+          ...rest,
+          area: roundMultiPolygon(rest.area),
+          layers: roundLayers(rest.layers),
+          id: s.id,
+          name: s.name,
+          month,
+          osmDate: entry.osmDate,
+          catastroDate: catastro.fetchedAt.slice(0, 10),
+          taxonomyVersion: TAXONOMY_VERSION,
+          scenario,
+          changes: status,
+        };
+        writeJson(join(RESULTS, scenario === "ara" ? `${s.id}.json` : `${s.id}.${scenario}.json`), out);
+        if (scenario === "ara") writeJson(join(RESULTS, `${s.id}.lanes.geojson`), lanes);
       };
-      writeJson(join(RESULTS, `${s.id}.json`), out);
-      writeJson(join(RESULTS, `${s.id}.lanes.geojson`), lanes);
+      write("ara", result);
       copyFileSync(osmFile, join(RESULTS, `${s.id}.osm.gz`));
+      for (const scenario of ["compromis", "demanem"] as const) {
+        const these = changesFor(changes, s.id, scenario);
+        if (!these.length) continue;
+        write(scenario, await computeMap({ ...inputs, osmXml: applyChanges(osmXml, these, lock).xml }));
+        console.log(`  ${scenario}: ${these.length} canvis`);
+      }
     }
   }
   writeJson(LOG, log, true);
   writeJson(join(PUBLIC, "stats.json"), log);
+  writeJson(LOCK, Object.fromEntries(Object.entries(lock).sort()), true);
+  if (problems.length)
+    throw new Error(
+      `data/canvis.json no quadra amb OSM:\n  ${problems.join("\n  ")}\n` +
+        `Corregiu les vies a data/canvis.json; si el tram encara és bo, esborreu-ne la via de ${LOCK}.`,
+    );
 }
 
 const [command, arg] = process.argv.slice(2);

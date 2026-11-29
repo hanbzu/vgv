@@ -2,6 +2,7 @@ import type { Category } from "src/lib/categories";
 import type { Layers } from "src/lib/compose";
 import type { MultiPolygon } from "src/lib/geo";
 import type { MapResult } from "src/lib/pipeline";
+import type { ChangeStatus, ScenarioId } from "src/lib/scenarios";
 
 /**
  * What the site reads: everything is computed beforehand by scripts/data.ts,
@@ -10,6 +11,7 @@ import type { MapResult } from "src/lib/pipeline";
  *   data/stats.json                  the monthly log, committed: m² per colour, per school and month
  *   public/stats.json                a copy, for the ranking
  *   public/results/<code>.json       one school's current map (the latest month)
+ *   public/results/<code>.compromis.json, <code>.demanem.json   the same with data/canvis.json applied (scenarios.ts)
  *   public/results/<code>.lanes.geojson, <code>.osm.gz   its osm2streets lanes and raw OSM, for download
  */
 
@@ -23,6 +25,9 @@ export type SchoolResult = Omit<MapResult, "lanes" | "center"> & {
   osmDate: string;
   catastroDate: string;
   taxonomyVersion: number;
+  scenario: ScenarioId;
+  /** The school's commitments and requests (data/canvis.json), checked against today's OSM */
+  changes: ChangeStatus[];
 };
 
 /** One school in one month of the log */

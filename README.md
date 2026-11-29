@@ -32,7 +32,12 @@ generated from the taxonomy.
    that happens to be closer.
 4. The app draws a scaled colour map, the area in hectares and a treemap of each colour's share. The treemap splits the public space only (no Gris, Gris clar or Sense dades); a small legend under it names the map's grays. In the treemap, Compartit
    counts half for cars and half for people.
-5. Downloads: map (SVG), areas (CSV), raw OSM data and osm2streets lanes (GeoJSON).
+5. A switch shows three maps: **Ara** (OSM today), **Compromís** (with the Ajuntament's commitments) and **Demanem**
+   (the commitments plus the Revolta Escolar's requests). Each commitment or request is a change of OSM tags on a named
+   street, or on a stretch of it given by OSM way ids, in [`data/canvis.json`](data/canvis.json) (format in
+   [`src/lib/scenarios.ts`](src/lib/scenarios.ts)); it shows as done once OSM has those tags. If OSM later cuts, joins
+   or deletes a listed way, `pnpm data compute` fails and says which (`data/canvis.lock.json` keeps each way's ends).
+6. Downloads: map (SVG), areas (CSV), raw OSM data and osm2streets lanes (GeoJSON).
 
 When colours overlap, `PRIORITY` in [`src/lib/categories.ts`](src/lib/categories.ts) decides. Alexander's page on the four colours is in `reference/` (a local link, gitignored: not ours to publish).
 
@@ -42,6 +47,7 @@ Nothing is computed in the browser: the site only reads results computed beforeh
 
 ```
  data/schools.json                       the 16 schools
+ data/canvis.json                        commitments and requests, applied to the latest month (three maps per school)
  data/inputs/<YYYY-MM>/                  one folder per month: raw OSM and Catastro data per school
       │  pnpm data compute  (scripts/data.ts, runs the pipeline in src/lib/ for every school)
       ▼

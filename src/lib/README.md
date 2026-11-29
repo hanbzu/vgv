@@ -27,6 +27,9 @@ kept in `data/inputs/`, and the site only reads the results (`results.ts`).
  ranking.ts   all schools' stats → one stacked bar each, ranked by hectares
 ```
 
+`scenarios.ts` applies `data/canvis.json` (commitments and requests) to the OSM XML before the chain, for the
+Compromís and Demanem maps.
+
 `pipeline.ts` runs the whole chain and returns every intermediate result so the UI can offer it for download.
 
 - **Coordinates** (`geo.ts`): lon/lat is projected to local metres around the centre, with y pointing south so it can

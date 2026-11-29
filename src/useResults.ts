@@ -1,6 +1,7 @@
 import { useAtomValue } from "jotai";
 import useSWRImmutable from "swr/immutable";
 import type { SchoolResult, StatsLog } from "src/lib/results";
+import type { ScenarioId } from "src/lib/scenarios";
 import { placeAtom } from "src/store";
 
 /** Base URL of the precomputed files (see src/lib/results.ts) */
@@ -13,10 +14,11 @@ async function getJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** The current school's precomputed map (public/results/<code>.json) */
-export function useColourMap() {
+/** The current school's precomputed map for a scenario (public/results/<code>[.<scenario>].json) */
+export function useColourMap(scenario: ScenarioId = "ara") {
   const place = useAtomValue(placeAtom);
-  return useSWRImmutable(`${BASE}results/${place.id}.json`, getJson<SchoolResult>);
+  const suffix = scenario === "ara" ? "" : `.${scenario}`;
+  return useSWRImmutable(`${BASE}results/${place.id}${suffix}.json`, getJson<SchoolResult>);
 }
 
 /** The monthly stats log (public/stats.json), for the ranking */

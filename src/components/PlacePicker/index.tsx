@@ -1,11 +1,12 @@
+import type { ReactNode } from "react";
 import { useAtom } from "jotai";
 import { Select } from "@base-ui/react/select";
 import { PLACES } from "src/lib/places";
 import { placeAtom } from "src/store";
 import styles from "./index.module.css";
 
-/** Chooses the school to show */
-export default function PlacePicker() {
+/** Chooses the school to show; `children` are more controls on the same row */
+export default function PlacePicker({ children }: { children?: ReactNode }) {
   const [place, setPlace] = useAtom(placeAtom);
   const items = PLACES.map((p) => ({ value: p.id, label: p.name }));
 
@@ -41,6 +42,7 @@ export default function PlacePicker() {
           </Select.Portal>
         </Select.Root>
       </div>
+      {children}
     </div>
   );
 }
