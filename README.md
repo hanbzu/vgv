@@ -22,14 +22,15 @@ generated from the taxonomy.
 
 ## What it does
 
-1. A ranking of all 16 schools comes first: one bar per school, as long as the hectares within a 5-minute walk, cut
-   by colour (`src/lib/ranking.ts`). Clicking a bar opens that school below.
+1. A ranking of all 16 schools comes first: one bar per school, as long as the hectares of public space (cars, people,
+   green) within a 5-minute walk, cut by colour, with percentages of that public space, ranked by hectares of car space, least first (`src/lib/ranking.ts`). A thin
+   line behind each bar ends in a dot at the whole area reached on foot, public or not. Clicking a bar opens that
+   school below.
 2. Pick a school. The 16 schools (from the Generalitat's school directory) are listed in `data/schools.json`.
 3. The study area is what you reach in a 5-minute walk (375 m at 4.5 km/h) along OSM streets and paths, plus 25 m
    either side (`src/lib/walk.ts`). The walk starts on the town's main network, not on a stray path or private drive
    that happens to be closer.
-4. The app draws a scaled colour map, the area in hectares and a treemap of each colour's share. A switch, on by
-   default, leaves out Gris, Gris clar and Sense dades so the treemap splits the public space only. In the treemap, Compartit
+4. The app draws a scaled colour map, the area in hectares and a treemap of each colour's share. The treemap splits the public space only (no Gris, Gris clar or Sense dades); a small legend under it names the map's grays. In the treemap, Compartit
    counts half for cars and half for people.
 5. Downloads: map (SVG), areas (CSV), raw OSM data and osm2streets lanes (GeoJSON).
 

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as Plot from "@observablehq/plot";
-import { Switch } from "@base-ui/react/switch";
+import MapLegend from "src/components/MapLegend";
 import { addStripes, categoryFill } from "src/components/stripes";
-import { LABELS, LIGHT, SHORT_LABELS, type Category } from "src/lib/categories";
+import { LABELS, LIGHT, NOT_PUBLIC, SHORT_LABELS, type Category } from "src/lib/categories";
 import { leaveOut, type StatRow } from "src/lib/stats";
 import { treemap, type Tile } from "src/lib/treemap";
 import { WALK_MIN } from "src/lib/walk";
@@ -14,8 +14,6 @@ const WIDTH = 380;
 const HEIGHT = 260;
 
 const m2 = new Intl.NumberFormat("ca");
-/** Categories the switch leaves out: what isn't public space */
-const NOT_PUBLIC: Category[] = ["gray", "closed", "residual"];
 
 /** Hectares, one decimal, Catalan style */
 const ha = (m2: number) => `${(m2 / 10_000).toFixed(1).replace(".", ",")} ha`;
@@ -23,18 +21,16 @@ const ha = (m2: number) => `${(m2 / 10_000).toFixed(1).replace(".", ",")} ha`;
 const pct = (share: number) => `${(share * 100).toFixed(1).replace(".", ",")} %`;
 
 /**
- * Share of the study area per category as a treemap (largest top-left),
- * drawn with Observable Plot, under a header with the area's size. A switch
- * (on by default) leaves out ground that isn't accessible and ground without data, so the tiles
- * split the public space. Small tiles keep only the percentage, the
- * smallest none; hovering any tile shows the full label and m².
+ * Shares of the public space (cars, people, green) as a treemap (largest
+ * top-left), drawn with Observable Plot, under a header with the area's size,
+ * and over a legend for the map's grays, which the
+ * treemap leaves out. Small tiles keep only the percentage, the smallest
+ * none; hovering any tile shows the full label and m².
  */
 export default function AreaTreemap({ rows: allRows }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [publicOnly, setPublicOnly] = useState(true);
   const total = allRows.reduce((s, r) => s + r.m2, 0);
-  const rows = useMemo(() => (publicOnly ? leaveOut(allRows, NOT_PUBLIC) : allRows), [allRows, publicOnly]);
-  const shown = rows.reduce((s, r) => s + r.m2, 0);
+  const rows = useMemo(() => leaveOut(allRows, NOT_PUBLIC), [allRows]);
 
   useEffect(() => {
     const byCategory = new Map(rows.map((r) => [r.category, r]));
@@ -103,19 +99,9 @@ export default function AreaTreemap({ rows: allRows }: Props) {
         <p className={styles.total}>
           <strong>{ha(total)}</strong> a {WALK_MIN} minuts a peu
         </p>
-        {publicOnly && (
-          <p className={styles.public}>
-            {ha(shown)} d'espai públic ({Math.round((shown / (total || 1)) * 100)} %)
-          </p>
-        )}
       </div>
       <div ref={ref} className={styles.treemap} role="img" aria-label="Proporció de superfície per categoria" />
-      <label className={styles.toggle}>
-        <Switch.Root className={styles.switch} checked={publicOnly} onCheckedChange={setPublicOnly}>
-          <Switch.Thumb className={styles.thumb} />
-        </Switch.Root>
-        Només espai públic (sense espai no accessible ni sense dades)
-      </label>
+      <MapLegend />
     </div>
   );
 }

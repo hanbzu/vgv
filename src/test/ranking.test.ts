@@ -14,21 +14,33 @@ const stats = (m2: Partial<Record<StatRow["category"], number>>): StatRow[] => {
 };
 
 describe("rankBars", () => {
-  const { order, segments } = rankBars([
-    { name: "Small", stats: stats({ red: 10_000, gray: 10_000 }) },
-    { name: "Big", stats: stats({ red: 20_000, shared: 20_000, yellow: 10_000 }) },
+  const { order, segments, reach } = rankBars([
+    { name: "Small", stats: stats({ red: 10_000, gray: 50_000 }) },
+    { name: "Big", stats: stats({ red: 20_000, shared: 20_000, yellow: 10_000, closed: 10_000 }) },
+    { name: "Green", stats: stats({ red: 5_000, green: 30_000 }) },
   ]);
 
-  it("ranks schools by hectares reached, largest first", () => {
-    expect(order).toEqual(["Big", "Small"]);
+  it("ranks schools by hectares of red, least first: more car space is worse", () => {
+    expect(order).toEqual(["Green", "Small", "Big"]);
   });
 
-  it("stacks segments end to end in hectares, splitting shared space", () => {
+  it("stacks only public space, splitting shared space, with shares of the public total", () => {
     const big = segments.filter((s) => s.name === "Big");
     expect(big.map((s) => [s.category, s.x0, s.x1])).toEqual([
       ["red", 0, 3],
       ["yellow", 3, 5],
     ]);
     expect(big[0].share).toBeCloseTo(0.6);
+    expect(segments.some((s) => s.category === "gray" || s.category === "closed")).toBe(false);
+  });
+
+  it("keeps each school's whole reachable area, public or not", () => {
+    expect(reach).toEqual(
+      new Map([
+        ["Small", 6],
+        ["Big", 6],
+        ["Green", 3.5],
+      ]),
+    );
   });
 });

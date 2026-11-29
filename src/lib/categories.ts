@@ -53,5 +53,8 @@ export const STRIPES: Partial<Record<Category, readonly [string, string]>> = {
   residual: ["--color-cat-gray", "--color-cat-closed"],
 };
 
+/** Categories that aren't public space: what the treemap's switch and the ranking leave out */
+export const NOT_PUBLIC: readonly Category[] = ["gray", "closed", "residual"];
+
 /** Categories whose colour is light enough to need dark text on top */
 export const LIGHT: ReadonlySet<Category> = new Set<Category>(["yellow", "closed", "residual"]);

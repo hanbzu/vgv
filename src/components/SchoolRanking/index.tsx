@@ -24,21 +24,20 @@ const short = (name: string) =>
     .replace(/ \(.*\)$/, "");
 
 /**
- * Schools ranked by the hectares reached in a 5-minute walk, one stacked bar
- * each, cut by who the ground is given to. Drawn with Observable Plot.
- * Clicking a bar picks that school.
+ * Schools ranked by hectares of car space within a 5-minute walk (least
+ * first), one stacked bar each, cut by who the ground is given to (cars, people, green).
+ * Behind each bar, a thin line ends in a dot at the whole area reached on
+ * foot, public or not. Drawn with Observable Plot. Clicking a bar picks that
+ * school.
  */
 export default function SchoolRanking({ schools, currentId, onPick }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const byName = new Map(schools.map((s) => [short(s.name), s.id]));
-    const { order, segments } = rankBars(schools.map((s) => ({ name: short(s.name), stats: s.stats })));
-    const totals = order.map((name) => ({
-      name,
-      x: Math.max(...segments.filter((s) => s.name === name).map((s) => s.x1)),
-    }));
-    const max = Math.max(1, ...totals.map((t) => t.x));
+    const { order, segments, reach } = rankBars(schools.map((s) => ({ name: short(s.name), stats: s.stats })));
+    const reached = order.map((name) => ({ name, x: reach.get(name) ?? 0 }));
+    const max = Math.max(1, ...reached.map((t) => t.x));
     const left = 190;
     const right = 60;
     const pxPerHa = (WIDTH - left - right) / max;
@@ -62,6 +61,9 @@ export default function SchoolRanking({ schools, currentId, onPick }: Props) {
       color: { type: "identity" },
       style: { fontFamily: "var(--font-ui)", fontSize: "12px", background: "transparent" },
       marks: [
+        // The whole area reached on foot, public or not: a thin line ending in a dot
+        Plot.ruleY(reached, { y: "name", x1: 0, x2: "x", stroke: "var(--color-text)", strokeWidth: 1 }),
+        Plot.dot(reached, { y: "name", x: "x", r: 3, fill: "var(--color-text)" }),
         Plot.barX(segments, {
           x1: "x0",
           x2: "x1",
@@ -80,7 +82,7 @@ export default function SchoolRanking({ schools, currentId, onPick }: Props) {
           fill: (s: Segment) => (isLight(s) ? "var(--color-text)" : "var(--color-surface)"),
           pointerEvents: "none",
         }),
-        Plot.text(totals, { x: "x", y: "name", text: (t: { x: number }) => ha(t.x), dx: 6, textAnchor: "start" }),
+        Plot.text(reached, { x: "x", y: "name", text: (t: { x: number }) => ha(t.x), dx: 8, textAnchor: "start" }),
       ],
     });
 
@@ -97,5 +99,5 @@ export default function SchoolRanking({ schools, currentId, onPick }: Props) {
     return () => plot.remove();
   }, [schools, currentId, onPick]);
 
-  return <div ref={ref} className={styles.ranking} role="img" aria-label="Escoles per superfície a 5 minuts a peu" />;
+  return <div ref={ref} className={styles.ranking} role="img" aria-label="Escoles per espai públic a 5 minuts a peu" />;
 }

@@ -35,7 +35,7 @@ export function splitShared(rows: StatRow[]): StatRow[] {
 }
 
 /** Rows without the given categories, with shares rescaled to what is left */
-export function leaveOut(rows: StatRow[], categories: Category[]): StatRow[] {
+export function leaveOut(rows: StatRow[], categories: readonly Category[]): StatRow[] {
   const kept = rows.filter((r) => !categories.includes(r.category));
   const total = kept.reduce((s, r) => s + r.m2, 0) || 1;
   return kept.map((r) => ({ ...r, share: r.m2 / total }));

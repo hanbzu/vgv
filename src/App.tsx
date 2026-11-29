@@ -59,8 +59,11 @@ export default function App() {
       <section className={styles.ranking}>
         <h2 className={styles.heading}>Escoles analitzades</h2>
         <p className={styles.note}>
-          Llargada: hectàrees a {WALK_MIN} minuts a peu de cada escola. Colors: a qui es dona aquest terreny (la zona de
-          convivència, meitat i meitat). Feu clic en una barra per veure'n el mapa.
+          La barra és l'espai públic a {WALK_MIN} minuts a peu de cada escola, en hectàrees, repartit entre cotxes,
+          persones i verd (la zona de convivència, meitat i meitat); els percentatges són sobre aquest espai públic. Les
+          escoles van ordenades per les hectàrees per a cotxes, de menys a més: com més vermell, pitjor. La línia fina
+          acaba en un punt a la superfície total que s'abasta caminant, pública o no: el que queda entre la barra i el
+          punt són edificis, terrenys tancats i terreny sense dades. Feu clic en una barra per veure'n el mapa.
           {latest && ` Dades de ${latest}.`}
         </p>
         {schools.length > 0 && <SchoolRanking schools={schools} currentId={place.id} onPick={pick} />}
