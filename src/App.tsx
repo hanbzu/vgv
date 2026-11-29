@@ -51,9 +51,6 @@ export default function App() {
           <span className={styles.r}>Vermell</span> <span className={styles.y}>Groc</span>{" "}
           <span className={styles.g}>Verd</span>
         </h1>
-        <p className={styles.subtitle}>
-          A qui donem l'espai públic? Lectura de quatre colors de Christopher Alexander.
-        </p>
       </header>
 
       <section className={styles.ranking}>
