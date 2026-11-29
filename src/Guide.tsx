@@ -56,8 +56,8 @@ export default function Guide() {
         </li>
       </ul>
       <p>
-        Els horaris del senyal també s'apunten, encara que el mapa encara no els llegeixi. Una restricció que només val
-        en hores d'entrada i sortida de l'escola: deixeu el tipus de carrer i afegiu{" "}
+        Els horaris del senyal també s'apunten, encara que el mapa no els compti. Una restricció que només val en hores
+        d'entrada i sortida de l'escola: deixeu el tipus de carrer i afegiu{" "}
         <code>motor_vehicle:conditional=no @ (Mo-Fr 08:45-09:15,16:15-16:45)</code>. Càrrega i descàrrega en una zona de
         vianants: <code>motor_vehicle:conditional=delivery @ (07:00-10:30,14:00-16:30,20:30-22:00)</code>.
       </p>

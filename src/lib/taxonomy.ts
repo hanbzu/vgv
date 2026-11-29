@@ -104,8 +104,14 @@ export const CARS: Axis<CarLevel> = {
 // ## Axis 2: how fast cars can actually go
 //
 // The speed limit is never read: only what the street's design does to a
-// driver. Provisional: a single-level street (pedestrian or living street)
-// counts as walking pace by itself, without obstacles mapped on it.
+// driver. A single-level street (pedestrian or living street) counts as
+// walking pace by itself, without obstacles mapped on it: on the ground these
+// streets are slow, and what goes wrong there (parked cars) is enforcement,
+// not design (decided 2026-11-29).
+//
+// Time-limited restrictions (motor_vehicle:conditional, e.g. closed at school
+// entry times) are not read: such a street counts as it is the rest of the day
+// (decided 2026-11-29, for now).
 
 export type SpeedLevel = "V0" | "V1" | "V2";
 
