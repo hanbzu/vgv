@@ -1,0 +1,74 @@
+[
+  {
+    "id": "08064118",
+    "name": "Escola Ciutat d'Alba",
+    "lat": 41.47143,
+    "lon": 2.067926
+  },
+  {
+    "id": "08041234",
+    "name": "Escola Collserola",
+    "lat": 41.47799,
+    "lon": 2.089333
+  },
+  {
+    "id": "08059871",
+    "name": "Escola Gerbert d'Orlhac",
+    "lat": 41.4818,
+    "lon": 2.08532
+  },
+  {
+    "id": "08026087",
+    "name": "Escola Jaume Ferran i Clua (Valldoreix)",
+    "lat": 41.45377,
+    "lon": 2.041636
+  },
+  {
+    "id": "08038260",
+    "name": "Escola Joan Maragall",
+    "lat": 41.474,
+    "lon": 2.079293
+  },
+  {
+    "id": "08025824",
+    "name": "Escola La Floresta (La Floresta)",
+    "lat": 41.44949,
+    "lon": 2.064619
+  },
+  {
+    "id": "08075268",
+    "name": "Escola La Mirada",
+    "lat": 41.48112,
+    "lon": 2.067983
+  },
+  {
+    "id": "08062641",
+    "name": "Escola L'Olivera",
+    "lat": 41.4818,
+    "lon": 2.067515
+  },
+  {
+    "id": "08025927",
+    "name": "Escola Pi d'en Xandri",
+    "lat": 41.46609,
+    "lon": 2.088435
+  },
+  {
+    "id": "08026026",
+    "name": "Escola Pins del Vallès",
+    "lat": 41.4811,
+    "lon": 2.076358
+  },
+  {
+    "id": "08061178",
+    "name": "Escola Turó de Can Mates",
+    "lat": 41.47357,
+    "lon": 2.061747
+  },
+  {
+    "id": "08077058",
+    "name": "Institut Escola Catalunya",
+    "lat": 41.4686,
+    "lon": 2.048207
+  }
+]

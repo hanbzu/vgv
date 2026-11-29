@@ -11,6 +11,17 @@ export function computeStats(layers: Layers): StatRow[] {
   return areas.map((a) => ({ ...a, label: LABELS[a.category], share: a.m2 / total }));
 }
 
+/** Stat rows (CSV order) from m² per category, as kept in the monthly log */
+export function statRows(m2: Partial<Record<Category, number>>): StatRow[] {
+  const total = LEGEND_ORDER.reduce((s, c) => s + (m2[c] ?? 0), 0) || 1;
+  return LEGEND_ORDER.map((category) => ({
+    category,
+    label: LABELS[category],
+    m2: m2[category] ?? 0,
+    share: (m2[category] ?? 0) / total,
+  }));
+}
+
 /**
  * Rows with the shared (living street) area split half to cars, half to
  * people, and the shared row removed. Used for the treemap; the map and the

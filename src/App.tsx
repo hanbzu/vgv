@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useRef } from "react";
-import { Button } from "@base-ui/react/button";
 import { useAtom } from "jotai";
 import AreaTreemap from "src/components/AreaTreemap";
 import ColourMap from "src/components/ColourMap";
@@ -8,22 +7,29 @@ import PlacePicker from "src/components/PlacePicker";
 import SchoolRanking from "src/components/SchoolRanking";
 import SiteNav from "src/components/SiteNav";
 import { slug } from "src/lib/download";
-import { WALK_BUFFER } from "src/lib/pipeline";
 import { PLACES } from "src/lib/places";
-import { splitShared } from "src/lib/stats";
-import { WALK_KMH, WALK_METRES, WALK_MIN } from "src/lib/walk";
+import { splitShared, statRows } from "src/lib/stats";
+import { TAXONOMY_VERSION } from "src/lib/taxonomy";
+import { WALK_BUFFER, WALK_KMH, WALK_METRES, WALK_MIN } from "src/lib/walk";
 import { placeAtom } from "src/store";
-import { useColourMap } from "src/useColourMap";
-import { useRanking } from "src/useRanking";
+import { useColourMap, useStatsLog } from "src/useResults";
 import styles from "./App.module.css";
 
 /** Root component: the ranking of all schools, then one school's map, treemap and downloads */
 export default function App() {
   const [place, setPlace] = useAtom(placeAtom);
-  const ranking = useRanking();
+  const { data: log } = useStatsLog();
+  // The ranking shows the latest month of the log
+  const latest = log ? Object.keys(log.months).sort().at(-1) : undefined;
   const schools = useMemo(
-    () => ranking.schools.map(({ place: p, stats }) => ({ id: p.id, name: p.name, stats })),
-    [ranking.schools],
+    () =>
+      latest
+        ? PLACES.flatMap((p) => {
+            const entry = log!.months[latest].schools[p.id];
+            return entry ? [{ id: p.id, name: p.name, stats: statRows(entry.m2) }] : [];
+          })
+        : [],
+    [log, latest],
   );
   /** Shows the school whose bar was clicked */
   const pick = useCallback(
@@ -33,8 +39,7 @@ export default function App() {
     },
     [setPlace],
   );
-  const { data, error, isValidating, mutate } = useColourMap();
-  const loading = isValidating && !data;
+  const { data, error, isLoading } = useColourMap();
   const svgRef = useRef<SVGSVGElement>(null);
   const title = `${place.name} · ${WALK_MIN} minuts a peu`;
 
@@ -56,8 +61,7 @@ export default function App() {
         <p className={styles.note}>
           Llargada: hectàrees a {WALK_MIN} minuts a peu de cada escola. Colors: a qui es dona aquest terreny (la zona de
           convivència, meitat i meitat). Feu clic en una barra per veure'n el mapa.
-          {!ranking.done && ` Calculant… ${ranking.schools.length} de ${PLACES.length}.`}
-          {ranking.failed.length > 0 && ` No s'han pogut calcular: ${ranking.failed.join(", ")}.`}
+          {latest && ` Dades de ${latest}.`}
         </p>
         {schools.length > 0 && <SchoolRanking schools={schools} currentId={place.id} onPick={pick} />}
       </section>
@@ -66,15 +70,8 @@ export default function App() {
 
       <main className={styles.main}>
         <section className={styles.mapCol}>
-          {loading && <p className={styles.status}>Descarregant dades d'OpenStreetMap i calculant el mapa…</p>}
-          {error && !loading && (
-            <div className={styles.failure}>
-              <pre className={styles.error}>{String(error.message ?? error)}</pre>
-              <Button className={styles.retry} onClick={() => mutate()}>
-                Torna-ho a provar
-              </Button>
-            </div>
-          )}
+          {isLoading && <p className={styles.status}>Carregant el mapa…</p>}
+          {error && <pre className={styles.error}>{String(error.message ?? error)}</pre>}
           {data && <ColourMap ref={svgRef} layers={data.layers} area={data.area} title={title} />}
         </section>
 
@@ -83,10 +80,11 @@ export default function App() {
             <AreaTreemap rows={splitShared(data.stats)} />
             <ExportBar result={data} svgRef={svgRef} basename={`vgv-${slug(place.name)}-${WALK_MIN}min`} />
             <p className={styles.note}>
-              Dades © col·laboradors d'OpenStreetMap (ODbL) i Direcció General del Cadastre.{" "}
-              {"snapshot" in data.osm
-                ? `Dades d'OSM del ${new Date(data.osm.snapshot).toLocaleDateString("ca")} (Geofabrik).`
-                : "Dades d'OSM consultades ara (Overpass)."}{" "}
+              Dades © col·laboradors d'OpenStreetMap (ODbL) i Direcció General del Cadastre. Dades d'OSM del{" "}
+              {new Date(data.osmDate).toLocaleDateString("ca")} (Geofabrik)
+              {data.catastroDate && `, del Cadastre del ${new Date(data.catastroDate).toLocaleDateString("ca")}`}.
+              Taxonomia v{data.taxonomyVersion}
+              {data.taxonomyVersion !== TAXONOMY_VERSION && ` (aquesta pàgina ja fa servir la v${TAXONOMY_VERSION})`}.
               Geometria dels carrers: osm2streets. {data.pieceCount.streets} peces de carrer, {data.pieceCount.areas}{" "}
               d'àrees
               {"count" in data.blocks ? `, ${data.blocks.count} illes del Cadastre.` : "."}

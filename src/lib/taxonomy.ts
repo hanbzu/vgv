@@ -34,6 +34,16 @@ import type { Tags } from "src/lib/classify";
  * numbers such as widths in metres.
  */
 
+/**
+ * Version of the rules that turn OSM into numbers: this taxonomy, and
+ * anything else in src/lib that changes the stats (classify, compose…).
+ * Bump it whenever a change should change the numbers. Every row of the
+ * monthly stats log (data/stats.json) records the version that computed it,
+ * and `pnpm data compute` recomputes the rows of older versions from the
+ * inputs kept in data/inputs/.
+ */
+export const TAXONOMY_VERSION = 1;
+
 /** One tag test: a value, any of several values, or a number at most `max` */
 export type TagTest = string | readonly string[] | { max: number };
 export type Match = Readonly<Record<string, TagTest>>;

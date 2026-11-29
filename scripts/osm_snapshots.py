@@ -3,23 +3,21 @@
 # dependencies = ["osmium>=4,<5"]
 # ///
 """
-Cuts one OSM snapshot per school out of a Geofabrik extract, so the app does
-not depend on the public Overpass servers for the preset schools.
+Cuts one OSM snapshot per school out of a Geofabrik extract: the OSM half
+of a month's inputs (the Catastro half comes from `pnpm data fetch-catastro`).
 
-    uv run scripts/osm_snapshots.py path/to/cataluna-latest.osm.pbf
+    uv run scripts/osm_snapshots.py path/to/cataluna-latest.osm.pbf data/inputs/<YYYY-MM>
 
     cataluna-latest.osm.pbf ──pass 1──▶ ways touching each school's box, multipolygons using them
                             ──pass 2──▶ member ways of those multipolygons that lie outside the box
-                            ──pass 3──▶ public/osm/<school code>.osm.gz  +  public/osm/meta.json
+                            ──pass 3──▶ <out>/<school code>.osm.gz  +  <out>/osm.json
 
-What goes in mirrors the Overpass query in src/lib/overpass.ts: ways with one
-of KEYS that have a node in the box, multipolygons with one of REL_KEYS that
+What goes in: ways with one of KEYS that have a node in the box, multipolygons with one of REL_KEYS that
 have a member way with a node in the box, and every node and member way those need.
 """
 
 import json
 import math
-import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,13 +25,12 @@ from pathlib import Path
 import osmium
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "public" / "osm"
 
 # Half the side of the box the app fetches, in metres: (2 × (375 + 25) + 2 × 120) / 2,
-# see RADIUS and MARGIN in src/lib/pipeline.ts. The app checks it against meta.json.
+# see RADIUS and MARGIN in src/lib/pipeline.ts. scripts/data.ts checks it against osm.json.
 HALF_SIDE = 520
 
-# Same tag keys as the Overpass query in src/lib/overpass.ts
+# The tag keys the pipeline reads (streets, buildings, parks, parking…)
 KEYS = {"highway", "building", "building:part", "landuse", "leisure", "amenity", "natural", "railway",
         "area:highway", "place", "parking"}
 REL_KEYS = {"building", "landuse", "leisure", "amenity", "natural", "place"}
@@ -43,12 +40,11 @@ METRES_PER_DEG_LAT = 110_574
 
 
 def read_places() -> list[tuple[str, float, float]]:
-    """The schools listed in src/lib/places.ts, as (code, lat, lon)"""
-    text = (ROOT / "src" / "lib" / "places.ts").read_text()
-    found = re.findall(r'id: "(\d+)", name: "[^"]*", lat: ([\d.]+), lon: ([\d.]+)', text)
-    if not found:
-        sys.exit("No places found in src/lib/places.ts")
-    return [(code, float(lat), float(lon)) for code, lat, lon in found]
+    """The schools listed in data/schools.json, as (code, lat, lon)"""
+    schools = json.loads((ROOT / "data" / "schools.json").read_text())
+    if not schools:
+        sys.exit("No schools in data/schools.json")
+    return [(s["id"], s["lat"], s["lon"]) for s in schools]
 
 
 def box(lat: float, lon: float) -> tuple[float, float, float, float]:
@@ -58,8 +54,9 @@ def box(lat: float, lon: float) -> tuple[float, float, float, float]:
     return lat - dlat, lon - dlon, lat + dlat, lon + dlon
 
 
-def main(pbf: str) -> None:
-    """Writes the snapshots and their meta.json"""
+def main(pbf: str, out: str) -> None:
+    """Writes the snapshots and their osm.json into `out`"""
+    OUT = Path(out)
     places = read_places()
     boxes = [box(lat, lon) for _, lat, lon in places]
     n = len(places)
@@ -163,13 +160,13 @@ def main(pbf: str) -> None:
         "halfSide": HALF_SIDE,
         "places": {code: (OUT / f"{code}.osm.gz").stat().st_size for code, _, _ in places},
     }
-    (OUT / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    (OUT / "osm.json").write_text(json.dumps(meta, indent=2) + "\n")
     for code, size in meta["places"].items():
         print(f"{code}: {size / 1e6:.2f} MB")
     print("data as of", stamp)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 3:
         sys.exit(__doc__)
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2])

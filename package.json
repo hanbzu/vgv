@@ -10,9 +10,10 @@
     "format:check": "prettier --check .",
     "lint": "eslint . && prettier --check .",
     "test": "vitest run",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && pnpm data compute && vite build",
     "preview": "vite preview",
-    "codecandles": "deno run --allow-run --allow-env https://raw.githubusercontent.com/hanbzu/tresnak/main/scripts/codecandles.ts"
+    "codecandles": "deno run --allow-run --allow-env https://raw.githubusercontent.com/hanbzu/tresnak/main/scripts/codecandles.ts",
+    "data": "vite build -c vite.scripts.config.ts --logLevel warn && node node_modules/.cache/vgv-scripts/data.js"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -41,6 +42,8 @@
     "@testing-library/user-event": "^14.6.3",
     "@types/clipper-lib": "6.4.0",
     "@types/geojson": "^7946.0.16",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.0.5",

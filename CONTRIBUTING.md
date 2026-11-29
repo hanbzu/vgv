@@ -13,6 +13,9 @@
 - Colors live only as CSS variables in `src/index.css`; components reference the variables.
 
 ```bash
+# Compute the maps and stats from data/inputs/ (once, and after changing src/lib/)
+pnpm data compute
+
 # Start live-reloading server at http://localhost:34200/
 pnpm dev
 ```
@@ -21,14 +24,28 @@ pnpm dev
 
 Every push to `main` publishes the site on GitHub Pages (<https://hanbzu.github.io/vgv/>) through
 `.github/workflows/pages.yml`: GitHub installs the dependencies from the lockfile, runs `pnpm lint`, `pnpm test` and
-`pnpm build`, and serves `dist/`. Start a run by hand with `gh workflow run Pages`; follow it with `gh run watch`.
+`pnpm build` (which runs `pnpm data compute` first), and serves `dist/`. Start a run by hand with `gh workflow run Pages`; follow it with `gh run watch`.
 
 - **Lint and tests gate publishing.** If either fails, nothing is published and the previous version stays live.
 - **Only pushed commits count.** The site is built on GitHub, never from your local `dist/`.
 - **The newest push wins.** A run still going when you push again is cancelled.
-- **OSM data doesn't refresh itself.** The snapshots in `public/osm/` change only when you rebuild them (see README)
-  and commit them.
+- **Data refreshes monthly**, through the Data workflow below.
 - The build uses relative paths (`base: "./"` in `vite.config.ts`), so it works under any `/<repo>/` path.
+
+## Data
+
+`.github/workflows/data.yml` keeps `data/` up to date and commits what changed, then starts the Pages workflow.
+
+- **refresh** (on the 2nd of each month, or `gh workflow run Data -f action=refresh`): downloads this month's inputs
+  into `data/inputs/<YYYY-MM>/` and adds the month to `data/stats.json`. Running it again in the same month replaces
+  that month.
+- **recompute** (`gh workflow run Data -f action=recompute`): downloads nothing and recomputes every month of the log
+  from the stored inputs. Run it after bumping `TAXONOMY_VERSION`.
+- GitHub pauses scheduled workflows after 60 days without activity in the repo, and emails about it; re-enable it in
+  the Actions tab.
+
+Locally, the same steps are `uv run scripts/osm_snapshots.py <pbf> data/inputs/<month>`,
+`pnpm data fetch-catastro <month>` and `pnpm data compute [--all]`.
 
 ## Using a browser programatically
 
@@ -44,10 +61,13 @@ We favour "open-hood" operation. Most things should be easily inspectable, and e
 - `src/App.tsx`: the map page (`index.html`)
 - `src/Guide.tsx`: the mapping guide page (`guia.html`, entry `src/guia.tsx`); its tables come from `src/lib/taxonomy.ts`
 - `src/store.ts`: Jotai atoms
-- `src/useColourMap.ts`: SWR hook that builds the map (each place built once, shared with the ranking)
-- `src/useRanking.ts`: builds all 12 schools one after another for the ranking
+- `src/useResults.ts`: SWR hooks that load the precomputed map and stats log
 - `src/components/`: components (no component explorer: check them in the running app)
 - `src/lib/`: pure helpers and the map pipeline (see `src/lib/README.md`)
 - `src/test/`: Vitest + Testing Library tests
+- `data/`: the schools, the monthly inputs and the stats log (see README → How it works)
+- `scripts/data.ts`: fetches the Catastro inputs and computes everything (`pnpm data`, bundled for Node by
+  `vite.scripts.config.ts`)
+- `scripts/osm_snapshots.py`: cuts a month's OSM inputs from Geofabrik's extract (run with `uv run`)
 - `.github/workflows/pages.yml`: publishes the site on GitHub Pages
-- `scripts/osm_snapshots.py`: rebuilds the OSM snapshots in `public/osm/` (run with `uv run`)
+- `.github/workflows/data.yml`: monthly data refresh and recompute

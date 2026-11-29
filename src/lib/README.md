@@ -1,12 +1,11 @@
 # src/lib — the map pipeline
 
+The pipeline runs in Node, not in the browser: `scripts/data.ts` runs it for every school and month, from the inputs
+kept in `data/inputs/`, and the site only reads the results (`results.ts`).
+
 ```
- place (centre)                                 (src/store.ts, src/useColourMap.ts)
-      │
-      ▼
- snapshot.ts   preset school → public/osm/<code>.osm.gz (Geofabrik snapshot), else
- overpass.ts   fetchOsmXml(800 m + 120 m margin)  one-day cache (dataCache.ts), else hedged across mirrors (hedge.ts)
- catastro.ts   fetchBlocks(bbox + 30 m)           urban block outlines, in parallel; optional
+ data/inputs/<YYYY-MM>/<code>.osm.gz             OSM, cut from Geofabrik by scripts/osm_snapshots.py
+ data/inputs/<YYYY-MM>/<code>.catastro.xml.gz    urban block outlines (catastro.ts), optional
       │ OSM XML
       │ parking.ts: assume parking where OSM says nothing
       ├──────────────────────────────┬──────────────────────────────┐
@@ -34,4 +33,5 @@
 - **Categories and priority** (`categories.ts`): where pieces overlap, gray > red > shared > yellow > green. A
   building wins over a sidewalk osm2streets drew too wide, and a road wins over the footway that crosses it.
 - **Classification rules** (`classify.ts`): plain functions from OSM tags or lane types to a category. To change
-  what counts as which colour, start here.
+  what counts as which colour, start here. If the change should change the numbers, bump `TAXONOMY_VERSION` in
+  `taxonomy.ts` and recompute the log (`pnpm data compute --all`).

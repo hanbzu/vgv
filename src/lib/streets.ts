@@ -17,6 +17,14 @@ const OPTIONS = {
 
 let wasmReady: Promise<unknown> | null = null;
 
+/**
+ * Loads osm2streets from the given bytes. Needed in Node (scripts/data.ts),
+ * where the module can't fetch its own .wasm file as it does in a browser.
+ */
+export function loadStreetsWasm(bytes: BufferSource): void {
+  wasmReady = init(bytes);
+}
+
 /** Raw osm2streets output, kept so it can be downloaded and inspected */
 export type StreetsOutput = {
   lanes: FeatureCollection;

@@ -1,18 +1,19 @@
 import type { RefObject } from "react";
 import { Button } from "@base-ui/react/button";
 import { downloadText, standaloneSvg } from "src/lib/download";
-import type { MapResult } from "src/lib/pipeline";
+import type { SchoolResult } from "src/lib/results";
 import { toCsv } from "src/lib/stats";
+import { resultFile } from "src/useResults";
 import styles from "./index.module.css";
 
 type Props = {
-  result: MapResult;
+  result: SchoolResult;
   svgRef: RefObject<SVGSVGElement | null>;
   /** File name without extension, e.g. "vgv-escola-joan-maragall-500m" */
   basename: string;
 };
 
-/** Download buttons: the map and its numbers, plus the raw inputs for anyone who wants to check them */
+/** Download buttons: the map and its numbers, plus the raw OSM data and lanes for anyone who wants to check them */
 export default function ExportBar({ result, svgRef, basename }: Props) {
   return (
     <div className={styles.bar}>
@@ -32,22 +33,22 @@ export default function ExportBar({ result, svgRef, basename }: Props) {
         >
           Superfícies (CSV)
         </Button>
-        <Button
+        <a
           className={styles.button}
           data-secondary
-          onClick={() => downloadText(`${basename}.osm`, result.xml, "application/xml")}
+          href={resultFile(result.id, ".osm.gz")}
+          download={`${basename}.osm.gz`}
         >
           Dades OSM
-        </Button>
-        <Button
+        </a>
+        <a
           className={styles.button}
           data-secondary
-          onClick={() =>
-            downloadText(`${basename}-carrils.geojson`, JSON.stringify(result.lanes), "application/geo+json")
-          }
+          href={resultFile(result.id, ".lanes.geojson")}
+          download={`${basename}-carrils.geojson`}
         >
           Carrils osm2streets
-        </Button>
+        </a>
       </div>
     </div>
   );

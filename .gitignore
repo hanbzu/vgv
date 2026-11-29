@@ -25,3 +25,7 @@ dist-ssr
 
 # Reference material we may not redistribute (a page of Alexander's The Nature of Order)
 reference/
+
+# Computed by `pnpm data compute` (the site build runs it); the log itself is data/stats.json
+public/results/
+public/stats.json

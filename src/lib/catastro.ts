@@ -1,4 +1,3 @@
-import { readCached, writeCached } from "src/lib/dataCache";
 import type { BBox, Polygon, Ring } from "src/lib/geo";
 
 /**
@@ -57,15 +56,10 @@ function toRing(posList: string): Ring {
   return ring;
 }
 
-/** Downloads (or takes from the one-day cache) the blocks in the box */
-export async function fetchBlocks(b: BBox): Promise<Polygon[]> {
-  const url = catastroUrl(b);
-  let xml = await readCached(url);
-  if (!xml) {
-    const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-    xml = await res.text();
-    if (!res.ok || !xml.includes("FeatureCollection")) throw new Error(`Cadastre: HTTP ${res.status}`);
-    await writeCached(url, xml);
-  }
-  return parseBlocks(xml);
+/** Downloads the Catastro's WFS answer for the blocks in the box (scripts/data.ts keeps it in data/inputs/) */
+export async function fetchBlocksXml(b: BBox): Promise<string> {
+  const res = await fetch(catastroUrl(b), { signal: AbortSignal.timeout(120_000) });
+  const xml = await res.text();
+  if (!res.ok || !xml.includes("FeatureCollection")) throw new Error(`Cadastre: HTTP ${res.status}`);
+  return xml;
 }

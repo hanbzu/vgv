@@ -15,6 +15,12 @@ export const WALK_KMH = 4.5;
 export const WALK_MIN = 5;
 export const WALK_METRES = (WALK_KMH * 1000 * WALK_MIN) / 60;
 
+/**
+ * Metres either side of every walked street that count as reached: the
+ * street's own width, its sidewalks and the facades along it.
+ */
+export const WALK_BUFFER = 25;
+
 export type Graph = { nodes: Map<string, Pair>; edges: [string, string][] };
 
 /** Ways people can't walk along: fast roads and things that aren't roads yet */
@@ -38,7 +44,7 @@ function walkable(tags: Record<string, string>): boolean {
   return !closed || tags.foot === "yes" || tags.foot === "designated";
 }
 
-/** The walkable network in an Overpass XML response, projected to local metres */
+/** The walkable network in OSM XML, projected to local metres */
 export function walkGraph(xml: string, center: Center): Graph {
   const doc = new DOMParser().parseFromString(xml, "text/xml");
   const nodes = new Map<string, Pair>();

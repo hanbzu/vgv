@@ -1,0 +1,141 @@
+{
+  "months": {
+    "2026-11": {
+      "osmDate": "2026-11-26",
+      "schools": {
+        "08064118": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 54191,
+            "shared": 0,
+            "yellow": 30285,
+            "green": 29234,
+            "residual": 74569,
+            "gray": 29418
+          }
+        },
+        "08041234": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 46970,
+            "shared": 407,
+            "yellow": 33239,
+            "green": 26232,
+            "residual": 77345,
+            "gray": 51974
+          }
+        },
+        "08059871": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 36169,
+            "shared": 0,
+            "yellow": 29877,
+            "green": 34000,
+            "residual": 39591,
+            "gray": 28468
+          }
+        },
+        "08026087": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 35454,
+            "shared": 1149,
+            "yellow": 14966,
+            "green": 49938,
+            "residual": 68137,
+            "gray": 4926
+          }
+        },
+        "08038260": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 59444,
+            "shared": 381,
+            "yellow": 28337,
+            "green": 11599,
+            "residual": 60942,
+            "gray": 109083
+          }
+        },
+        "08025824": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 11088,
+            "shared": 0,
+            "yellow": 6919,
+            "green": 78563,
+            "residual": 22114,
+            "gray": 364
+          }
+        },
+        "08075268": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 38548,
+            "shared": 182,
+            "yellow": 39917,
+            "green": 45193,
+            "residual": 57753,
+            "gray": 13098
+          }
+        },
+        "08062641": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 40206,
+            "shared": 1730,
+            "yellow": 42371,
+            "green": 47220,
+            "residual": 58640,
+            "gray": 15707
+          }
+        },
+        "08025927": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 46747,
+            "shared": 0,
+            "yellow": 26131,
+            "green": 42755,
+            "residual": 85321,
+            "gray": 58598
+          }
+        },
+        "08026026": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 38353,
+            "shared": 0,
+            "yellow": 12440,
+            "green": 40243,
+            "residual": 20071,
+            "gray": 15336
+          }
+        },
+        "08061178": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 27682,
+            "shared": 2052,
+            "yellow": 18443,
+            "green": 99534,
+            "residual": 40843,
+            "gray": 2654
+          }
+        },
+        "08077058": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 54279,
+            "shared": 1152,
+            "yellow": 26389,
+            "green": 18773,
+            "residual": 138772,
+            "gray": 7330
+          }
+        }
+      }
+    }
+  }
+}

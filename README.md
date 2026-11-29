@@ -17,7 +17,7 @@ generated from the taxonomy.
 
 1. A ranking of all 12 schools comes first: one bar per school, as long as the hectares within a 5-minute walk, cut
    by colour (`src/lib/ranking.ts`). Clicking a bar opens that school below.
-2. Pick a school (Generalitat's school directory, `src/lib/places.ts`) or type coordinates.
+2. Pick a school. The 12 schools (from the Generalitat's school directory) are listed in `data/schools.json`.
 3. The study area is what you reach in a 5-minute walk (375 m at 4.5 km/h) along OSM streets and paths, plus 25 m
    either side (`src/lib/walk.ts`). The walk starts on the town's main network, not on a stray path or private drive
    that happens to be closer.
@@ -30,19 +30,26 @@ When colours overlap, `PRIORITY` in [`src/lib/categories.ts`](src/lib/categories
 
 ## How it works
 
-Everything runs in the browser; see [`src/lib/README.md`](src/lib/README.md) for the pipeline.
+Nothing is computed in the browser: the site only reads results computed beforehand from inputs kept in the repo.
 
-- **OSM data:** snapshots from Geofabrik for the 12 schools (`public/osm/`), because the public Overpass servers are
-  often overloaded; Overpass for typed coordinates, cached for a day. Refresh the snapshots with:
+```
+ data/schools.json                       the 12 schools
+ data/inputs/<YYYY-MM>/                  one folder per month: raw OSM and Catastro data per school
+      │  pnpm data compute  (scripts/data.ts, runs the pipeline in src/lib/ for every school)
+      ▼
+ data/stats.json                         the monthly log: m² per colour, school and month (committed)
+ public/results/, public/stats.json      the latest month's maps and the log, for the site (built, not committed)
+```
 
-  ```bash
-  curl -LO https://download.geofabrik.de/europe/spain/cataluna-latest.osm.pbf   # ~275 MB
-  uv run scripts/osm_snapshots.py cataluna-latest.osm.pbf
-  ```
-
+- **Inputs, refreshed monthly** by the Data workflow (`.github/workflows/data.yml`, see
+  [CONTRIBUTING.md → Data](CONTRIBUTING.md#data)): OSM cut from Geofabrik's Catalonia extract
+  (`scripts/osm_snapshots.py`), and Catastro block outlines (`pnpm data fetch-catastro`). Inputs are kept, so every
+  month can be recomputed with newer rules.
+- **The log records the rules that made it:** each row carries `TAXONOMY_VERSION` (`src/lib/taxonomy.ts`). Bump it
+  when a change should change the numbers, then recompute.
 - **osm2streets** (WASM) turns street centre lines into lanes; **osmtogeojson** builds buildings, parks and other areas.
 - **Catastro** block outlines give streets their real width: the strip between the carriageway and the block line counts
-  as sidewalk. Without the cadastre, sidewalks keep osm2streets' 1.5 m guess, and the app says so.
+  as sidewalk. Without the cadastre, sidewalks keep osm2streets' 1.5 m guess, and the map says so.
 - **Clipper** resolves overlaps.
 
 ## Assumptions and limitations
