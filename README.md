@@ -61,9 +61,8 @@ Everything runs in the browser; see [`src/lib/README.md`](src/lib/README.md) for
 
 ## Publishing
 
-`.github/workflows/pages.yml` lints, tests, builds and publishes `dist/` to GitHub Pages on every push to `main`. In the
-repository's settings, set Pages → Source to "GitHub Actions" once. The build uses relative paths (`base: "./"`), so
-it works under `https://<user>.github.io/<repo>/`.
+The site is live at <https://hanbzu.github.io/vgv/>, with the mapping guide at
+<https://hanbzu.github.io/vgv/guia.html>. How it gets there: [CONTRIBUTING.md → Deployment](CONTRIBUTING.md#deployment).
 
 ## Development
 

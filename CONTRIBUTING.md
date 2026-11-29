@@ -17,6 +17,19 @@
 pnpm dev
 ```
 
+## Deployment
+
+Every push to `main` publishes the site on GitHub Pages (<https://hanbzu.github.io/vgv/>) through
+`.github/workflows/pages.yml`: GitHub installs the dependencies from the lockfile, runs `pnpm lint`, `pnpm test` and
+`pnpm build`, and serves `dist/`. Start a run by hand with `gh workflow run Pages`; follow it with `gh run watch`.
+
+- **Lint and tests gate publishing.** If either fails, nothing is published and the previous version stays live.
+- **Only pushed commits count.** The site is built on GitHub, never from your local `dist/`.
+- **The newest push wins.** A run still going when you push again is cancelled.
+- **OSM data doesn't refresh itself.** The snapshots in `public/osm/` change only when you rebuild them (see README)
+  and commit them.
+- The build uses relative paths (`base: "./"` in `vite.config.ts`), so it works under any `/<repo>/` path.
+
 ## Using a browser programatically
 
 Users can enable remote debugging (chrome://inspect/#remote-debugging) to allow agents to connect to Chrome DevTools via MCP (see `.mcp.json`).
