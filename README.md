@@ -67,5 +67,4 @@ it works under `https://<user>.github.io/<repo>/`.
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Ladle (`pnpm ladle`) does not start yet: it bundles Vite 6, while the project's
-`@vitejs/plugin-react` targets Vite 8.
+See [CONTRIBUTING.md](CONTRIBUTING.md).

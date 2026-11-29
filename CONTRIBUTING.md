@@ -15,9 +15,6 @@
 ```bash
 # Start live-reloading server at http://localhost:34200/
 pnpm dev
-
-# Start Ladle component explorer at http://localhost:61000/
-pnpm ladle
 ```
 
 ## Using a browser programatically
@@ -36,7 +33,7 @@ We favour "open-hood" operation. Most things should be easily inspectable, and e
 - `src/store.ts`: Jotai atoms
 - `src/useColourMap.ts`: SWR hook that builds the map (each place built once, shared with the ranking)
 - `src/useRanking.ts`: builds all 12 schools one after another for the ranking
-- `src/components/`: components, each with its `*.stories.tsx` for Ladle
+- `src/components/`: components (no component explorer: check them in the running app)
 - `src/lib/`: pure helpers and the map pipeline (see `src/lib/README.md`)
 - `src/test/`: Vitest + Testing Library tests
 - `.github/workflows/pages.yml`: publishes the site on GitHub Pages
