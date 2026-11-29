@@ -15,12 +15,7 @@ export default function Guide() {
       <SiteNav current="guide" />
       <h1>Guia per cartografiar l'entorn escolar a OSM</h1>
 
-      <h2>Per què i com</h2>
-      <p>
-        Volem mesurar si l'Ajuntament avança cap a <strong>menys cotxes</strong> i{" "}
-        <strong>velocitats més baixes de debò</strong> (pel disseny del carrer, no pel senyal) a l'entorn de cada
-        escola. El mapa ho calcula a partir d'OpenStreetMap (OSM), així que el que no hi és cartografiat no compta.
-      </p>
+      <p>El mapa es calcula a partir d'OpenStreetMap (OSM), així que el que no hi és cartografiat no compta.</p>
       <ul>
         <li>
           <strong>On:</strong> tots els carrers a {WALK_MIN} minuts a peu de l'escola (l'àrea que dibuixa el mapa).
@@ -96,7 +91,8 @@ export default function Guide() {
       <ul>
         <li>
           <strong>Només el que heu vist.</strong> Font: la vostra visita o fotos de{" "}
-          <a href="https://www.mapillary.com">Mapillary</a>. Google Street View no es pot fer servir per editar OSM.
+          <a href="https://www.mapillary.com/app/?lat=41.46818&lng=2.08401&z=13&focus=map">Mapillary</a>. Google Street
+          View no es pot fer servir per editar OSM.
         </li>
         <li>
           <strong>Un comentari clar per canvi</strong>, en català: «Entorn escola Pi d'en Xandri: pas elevat i
