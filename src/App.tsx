@@ -5,6 +5,7 @@ import ScenarioToggle from "src/components/ScenarioToggle";
 import AreaTreemap from "src/components/AreaTreemap";
 import ColourMap from "src/components/ColourMap";
 import ExportBar from "src/components/ExportBar";
+import Intro from "src/components/Intro";
 import PlacePicker from "src/components/PlacePicker";
 import ProgressBars from "src/components/ProgressBars";
 import SchoolRanking from "src/components/SchoolRanking";
@@ -59,11 +60,9 @@ export default function App() {
     <div className={styles.app}>
       <header className={styles.header}>
         <SiteNav current="map" />
-        <h1 className={styles.title}>
-          <span className={styles.r}>Vermell</span> <span className={styles.y}>Groc</span>{" "}
-          <span className={styles.g}>Verd</span>
-        </h1>
       </header>
+
+      <Intro />
 
       <section className={styles.ranking}>
         <h2 className={styles.heading}>Escoles analitzades</h2>

@@ -20,6 +20,9 @@
   --color-cat-closed: #d6d3cc;
   --color-cat-gray: #b4b1ab;
 
+  /* The traffic light's housing in the introduction */
+  --color-signal: #2f2d33;
+
   /* Progress bars: where it started, today, the council's commitments, our request */
   --color-bar-start: #d9d5cc;
   --color-bar-now: #2f2d33;

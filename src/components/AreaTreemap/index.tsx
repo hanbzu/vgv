@@ -101,7 +101,7 @@ export default function AreaTreemap({ rows: allRows }: Props) {
         </p>
       </div>
       <div ref={ref} className={styles.treemap} role="img" aria-label="Proporció de superfície per categoria" />
-      <MapLegend />
+      <MapLegend categories={["shared", ...NOT_PUBLIC]} />
     </div>
   );
 }

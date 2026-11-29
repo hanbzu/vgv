@@ -13,22 +13,6 @@
   gap: 0.6rem;
 }
 
-.title {
-  margin: 0;
-  font-size: 1.6rem;
-  letter-spacing: -0.01em;
-}
-
-.r {
-  color: var(--color-cat-red);
-}
-.y {
-  color: var(--color-cat-yellow);
-}
-.g {
-  color: var(--color-cat-green);
-}
-
 .main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
