@@ -21,13 +21,18 @@ export default function Guide() {
           <strong>On:</strong> tots els carrers a {WALK_MIN} minuts a peu de l'escola (l'àrea que dibuixa el mapa).
         </li>
         <li>
-          <strong>Amb què:</strong> <a href="https://streetcomplete.app">StreetComplete</a> al mòbil, sobre el terreny,
-          o l'editor iD a <a href="https://www.openstreetmap.org">openstreetmap.org</a> (botó «Edita»), a casa. Cal un
-          compte d'OSM.
+          <strong>Amb què:</strong> l'editor iD a <a href="https://www.openstreetmap.org">openstreetmap.org</a> (botó
+          «Edita»), a casa, amb les notes i fotos preses sobre el terreny. Al mòbil Android,{" "}
+          <a href="https://vespucci.io">Vespucci</a> fa el mateix al carrer. Cal un compte d'OSM.
         </li>
         <li>
-          <strong>Com:</strong> recorreu cada carrer, situeu-lo en els dos eixos de sota i poseu-hi les etiquetes que hi
-          falten.
+          <strong>I StreetComplete?</strong> <a href="https://streetcomplete.app">StreetComplete</a> només serveix per a
+          l'aparcament al carrer (la seva capa d'aparcament). Les etiquetes dels dos eixos (accés, tipus de carrer,
+          elements que frenen) no les pot posar.
+        </li>
+        <li>
+          <strong>Com:</strong> recorreu cada carrer, situeu-lo en els dos eixos de sota, apunteu on s'hi aparca i
+          poseu-hi les etiquetes que hi falten.
         </li>
       </ul>
 
@@ -87,7 +92,29 @@ export default function Guide() {
         </tbody>
       </table>
 
-      <h2>Bones pràctiques</h2>
+      <h2>Aparcament al carrer</h2>
+      <p>
+        L'aparcament és espai per a cotxes (vermell), i a Sant Cugat gairebé mai no està cartografiat. Quan un carrer
+        normal no en diu res, el mapa suposa que s'hi aparca en fila a banda i banda. Si no és així, el vermell surt
+        malament: cal dir-ho a OSM, també quan no s'hi pot aparcar.
+      </p>
+      <ul>
+        <li>
+          <code>parking:left</code>, <code>parking:right</code> o <code>parking:both</code> (costat segons el sentit en
+          què està dibuixat el carrer): <code>lane</code> (a la calçada), <code>street_side</code> (en una franja al
+          costat), <code>on_kerb</code> o <code>half_on_kerb</code> (damunt la vorera, del tot o a mitges) o{" "}
+          <code>no</code>.
+        </li>
+        <li>
+          <code>parking:&lt;costat&gt;:orientation</code>: <code>parallel</code> (en fila), <code>diagonal</code> (en
+          diagonal) o <code>perpendicular</code> (en bateria).
+        </li>
+      </ul>
+      <p>
+        És la feina on StreetComplete va millor: la capa d'aparcament us deixa marcar cada costat del carrer amb un toc.
+      </p>
+
+      <h2>Bones pràctiques al editar OSM</h2>
       <ul>
         <li>
           <strong>Només el que heu vist.</strong> Font: la vostra visita o fotos de{" "}
@@ -95,8 +122,8 @@ export default function Guide() {
           View no es pot fer servir per editar OSM.
         </li>
         <li>
-          <strong>Un comentari clar per canvi</strong>, en català: «Entorn escola Pi d'en Xandri: pas elevat i
-          jardineres al c. Joan Oliver».
+          <strong>Un comentari clar per canvi</strong>, «Entorn escola Pi d'en Xandri: pas elevat i jardineres al c.
+          Joan Oliver».
         </li>
         <li>
           <strong>Talleu el carrer</strong> (iD: botó «Divideix» sobre el node) quan el canvi només afecta un tram.
