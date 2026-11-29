@@ -134,6 +134,50 @@
             "residual": 138772,
             "gray": 7330
           }
+        },
+        "08046670": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 61366,
+            "shared": 0,
+            "yellow": 26459,
+            "green": 18405,
+            "residual": 111219,
+            "gray": 43742
+          }
+        },
+        "08031873": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 17838,
+            "shared": 5139,
+            "yellow": 7500,
+            "green": 12010,
+            "residual": 57316,
+            "gray": 10998
+          }
+        },
+        "08054873": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 75731,
+            "shared": 252,
+            "yellow": 25187,
+            "green": 25432,
+            "residual": 58441,
+            "gray": 57897
+          }
+        },
+        "08031861": {
+          "taxonomyVersion": 1,
+          "m2": {
+            "red": 23256,
+            "shared": 0,
+            "yellow": 16409,
+            "green": 48052,
+            "residual": 18724,
+            "gray": 14334
+          }
         }
       }
     }

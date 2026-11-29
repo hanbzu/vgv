@@ -1,8 +1,9 @@
 # VGV
 
 VGV (Vermell Groc Vert) maps who the public space around a school is given to, after Christopher Alexander's "pattern
-of yellow, green, gray, and red" (_The Nature of Order_). It started with Escola Joan Maragall and covers Sant Cugat's
-12 public primary schools.
+of yellow, green, gray, and red" (_The Nature of Order_). It started with Escola Joan Maragall and covers Sant Cugat's 16
+public schools: the 12 primaries (Institut Escola Catalunya among them) and 4 secondaries (the CAR's institute left
+out: it isn't a neighbourhood school).
 
 The ground is coloured by who gets to use it: Vermell (cars), Groc (people), Verd (plants), Gris (buildings and
 structures), Compartit (cars and people on equal terms) and Privat (ground no OSM feature claims). Which OSM tags give
@@ -15,9 +16,9 @@ generated from the taxonomy.
 
 ## What it does
 
-1. A ranking of all 12 schools comes first: one bar per school, as long as the hectares within a 5-minute walk, cut
+1. A ranking of all 16 schools comes first: one bar per school, as long as the hectares within a 5-minute walk, cut
    by colour (`src/lib/ranking.ts`). Clicking a bar opens that school below.
-2. Pick a school. The 12 schools (from the Generalitat's school directory) are listed in `data/schools.json`.
+2. Pick a school. The 16 schools (from the Generalitat's school directory) are listed in `data/schools.json`.
 3. The study area is what you reach in a 5-minute walk (375 m at 4.5 km/h) along OSM streets and paths, plus 25 m
    either side (`src/lib/walk.ts`). The walk starts on the town's main network, not on a stray path or private drive
    that happens to be closer.
@@ -33,7 +34,7 @@ When colours overlap, `PRIORITY` in [`src/lib/categories.ts`](src/lib/categories
 Nothing is computed in the browser: the site only reads results computed beforehand from inputs kept in the repo.
 
 ```
- data/schools.json                       the 12 schools
+ data/schools.json                       the 16 schools
  data/inputs/<YYYY-MM>/                  one folder per month: raw OSM and Catastro data per school
       │  pnpm data compute  (scripts/data.ts, runs the pipeline in src/lib/ for every school)
       ▼

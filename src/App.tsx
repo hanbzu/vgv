@@ -57,7 +57,7 @@ export default function App() {
       </header>
 
       <section className={styles.ranking}>
-        <h2 className={styles.heading}>Les {PLACES.length} escoles</h2>
+        <h2 className={styles.heading}>Escoles analitzades</h2>
         <p className={styles.note}>
           Llargada: hectàrees a {WALK_MIN} minuts a peu de cada escola. Colors: a qui es dona aquest terreny (la zona de
           convivència, meitat i meitat). Feu clic en una barra per veure'n el mapa.

@@ -4,9 +4,9 @@ import SCHOOLS from "../../data/schools.json";
 export type Place = Center & { id: string; name: string };
 
 /**
- * The public primary schools of Sant Cugat del Vallès (2025/26), from the
- * Generalitat's school directory (dataset kvmv-ahh4 on
- * analisi.transparenciacatalunya.cat: públic, municipi Sant Cugat, with primària).
+ * The public primary and secondary schools of Sant Cugat del Vallès (2025/26),
+ * not the CAR's institute, from the Generalitat's school directory (dataset
+ * kvmv-ahh4 on analisi.transparenciacatalunya.cat).
  * `id` is the official school code; coordinates are the directory's. The list
  * lives in data/schools.json, read by the site and by the data scripts alike.
  */

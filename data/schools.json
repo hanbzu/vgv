@@ -70,5 +70,29 @@
     "name": "Institut Escola Catalunya",
     "lat": 41.4686,
     "lon": 2.048207
+  },
+  {
+    "id": "08046670",
+    "name": "Institut Angeleta Ferrer i Sensat",
+    "lat": 41.47677,
+    "lon": 2.071473
+  },
+  {
+    "id": "08031873",
+    "name": "Institut Arnau Cadell",
+    "lat": 41.46033,
+    "lon": 2.069945
+  },
+  {
+    "id": "08054873",
+    "name": "Institut Joaquima Pla i Farreras",
+    "lat": 41.4788,
+    "lon": 2.09096
+  },
+  {
+    "id": "08031861",
+    "name": "Institut Leonardo da Vinci",
+    "lat": 41.48143,
+    "lon": 2.073279
   }
 ]
