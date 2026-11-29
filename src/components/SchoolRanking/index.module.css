@@ -1,0 +1,9 @@
+.ranking {
+  width: 100%;
+}
+
+.ranking svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

@@ -1,0 +1,111 @@
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.caption {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.row {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.select,
+.input,
+.button {
+  height: 2rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 15rem;
+  padding: 0 0.5rem;
+  cursor: pointer;
+}
+
+.caret {
+  color: var(--color-text-muted);
+}
+
+.positioner {
+  z-index: 10;
+}
+
+.popup {
+  min-width: var(--anchor-width);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 0.25rem 0;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.5rem;
+  font-size: 0.85rem;
+  cursor: default;
+  outline: 0;
+}
+
+.item[data-highlighted] {
+  background: var(--color-hover);
+}
+
+.indicator {
+  grid-column: 1;
+}
+
+.item > :last-child {
+  grid-column: 2;
+}
+
+.input {
+  width: 11rem;
+  padding: 0 0.5rem;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.button {
+  padding: 0 0.75rem;
+  cursor: pointer;
+}
+
+.button:hover,
+.select:hover {
+  background: var(--color-hover);
+}
+
+.select:focus-visible,
+.input:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

@@ -9,9 +9,16 @@
   --color-surface: #fff;
   --color-border: #d0d0d0;
   --color-hover: #f0f0f0;
-  --color-red: #d64545;
-  --color-yellow: #e8b931;
-  --color-green: #3f9b5c;
+  --color-accent: #2f2d33;
+  --color-error: #b3261e;
+
+  /* Map categories. Red, yellow and green come from an earlier hand-drawn map of
+     the Can Bellet schools; the rest are chosen to sit quietly beside them. */
+  --color-cat-red: #e53935;
+  --color-cat-yellow: #f2d24b;
+  --color-cat-green: #4caf50;
+  --color-cat-residual: #dedbd5;
+  --color-cat-gray: #7a7a7a;
 
   font-family: var(--font-ui);
   line-height: 1.4;

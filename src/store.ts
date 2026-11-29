@@ -1,8 +1,5 @@
 import { atom } from "jotai";
-import { nextLight, type Light } from "src/lib/light";
+import { DEFAULT_PLACE, type Place } from "src/lib/places";
 
-/** The current traffic light colour */
-export const lightAtom = atom<Light>("red");
-
-/** Advances the traffic light to its next colour */
-export const advanceLightAction = atom(null, (get, set) => set(lightAtom, nextLight(get(lightAtom))));
+/** The study area's centre: a preset school or coordinates the user typed */
+export const placeAtom = atom<Place>(DEFAULT_PLACE);

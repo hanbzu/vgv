@@ -31,8 +31,13 @@ An alternative, also agent friendly is using the installing `playwright-cli` too
 We favour "open-hood" operation. Most things should be easily inspectable, and easy to debug.
 
 - `src/main.tsx`: entry point
-- `src/App.tsx`: root component
+- `src/App.tsx`: the map page (`index.html`)
+- `src/Guide.tsx`: the mapping guide page (`guia.html`, entry `src/guia.tsx`); its tables come from `src/lib/taxonomy.ts`
 - `src/store.ts`: Jotai atoms
+- `src/useColourMap.ts`: SWR hook that builds the map (each place built once, shared with the ranking)
+- `src/useRanking.ts`: builds all 12 schools one after another for the ranking
 - `src/components/`: components, each with its `*.stories.tsx` for Ladle
-- `src/lib/`: pure helpers
+- `src/lib/`: pure helpers and the map pipeline (see `src/lib/README.md`)
 - `src/test/`: Vitest + Testing Library tests
+- `.github/workflows/pages.yml`: publishes the site on GitHub Pages
+- `scripts/osm_snapshots.py`: rebuilds the OSM snapshots in `public/osm/` (run with `uv run`)

@@ -1,0 +1,19 @@
+.nav {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.nav a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.nav a:hover {
+  text-decoration: underline;
+}
+
+.nav a[aria-current="page"] {
+  color: var(--color-text);
+  font-weight: 600;
+}
