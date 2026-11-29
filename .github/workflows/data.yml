@@ -52,7 +52,7 @@ jobs:
 
       - name: Set up uv
         if: env.ACTION == 'refresh'
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.3.3 # setup-uv publishes no floating major tag
       - name: Download this month's inputs
         if: env.ACTION == 'refresh'
         run: |
