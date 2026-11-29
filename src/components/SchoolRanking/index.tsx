@@ -15,8 +15,12 @@ const ROW = 30;
 const pct = (share: number) => `${Math.round(share * 100)} %`;
 const ha = (v: number) => `${v.toFixed(1).replace(".", ",")} ha`;
 
-/** "Escola La Floresta (La Floresta)" → "La Floresta": the chart is about schools anyway */
-const short = (name: string) => name.replace(/^Escola /, "").replace(/ \(.*\)$/, "");
+/** Shortens a school name for the chart: "Escola La Floresta (La Floresta)" → "La Floresta", "Institut Arnau Cadell" → "Ins Arnau Cadell" */
+const short = (name: string) =>
+  name
+    .replace(/^Escola /, "")
+    .replace(/^Institut (?!Escola)/, "Ins ")
+    .replace(/ \(.*\)$/, "");
 
 /**
  * Schools ranked by the hectares reached in a 5-minute walk, one stacked bar
@@ -34,7 +38,7 @@ export default function SchoolRanking({ schools, currentId, onPick }: Props) {
       x: Math.max(...segments.filter((s) => s.name === name).map((s) => s.x1)),
     }));
     const max = Math.max(1, ...totals.map((t) => t.x));
-    const left = 170;
+    const left = 190;
     const right = 60;
     const pxPerHa = (WIDTH - left - right) / max;
     const current = schools.find((s) => s.id === currentId);
