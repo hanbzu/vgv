@@ -69,8 +69,16 @@ export const CARS: Axis<CarLevel> = {
   name: "Cotxes",
   question: "Quants cotxes hi poden passar?",
   levels: [
-    { id: "C0", name: "Sense cotxes", onTheGround: "Zona de vianants, o carrer tancat als vehicles" },
-    { id: "C1", name: "Només veïns", onTheGround: "«Excepte veïns», targeta o pilona mòbil" },
+    {
+      id: "C0",
+      name: "Sense cotxes",
+      onTheGround: "Zona de vianants on no entra cap cotxe, o carrer tancat als vehicles",
+    },
+    {
+      id: "C1",
+      name: "Només veïns",
+      onTheGround: "Zona de vianants o carrer «excepte veïns»: accés a aparcaments o guals, targeta o pilona mòbil",
+    },
     { id: "C2", name: "Sense trànsit de pas", onTheGround: "Carrer sense sortida, o tallat per a cotxes amb pilones" },
     { id: "C3", name: "Trànsit de pas", onTheGround: "Carrer normal" },
   ],

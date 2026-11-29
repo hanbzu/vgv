@@ -40,10 +40,26 @@ export default function Guide() {
       <p>Mireu el senyal de l'entrada del carrer i si hi ha pilones o jardineres que el tanquin.</p>
       <TaxonomyTable axis={CARS} />
       <p>
-        <code>motor_vehicle</code> mana sobre <code>vehicle</code>, i aquest sobre <code>access</code>. Si el carrer és
-        de prioritat per a vianants (senyal S-28), poseu-hi també <code>highway=living_street</code>. Si la restricció
-        només val en hores d'entrada i sortida, deixeu el tipus de carrer i afegiu l'horari:{" "}
-        <code>motor_vehicle:conditional=no @ (Mo-Fr 08:45-09:15,16:15-16:45)</code> (el mapa encara no ho llegeix).
+        <code>motor_vehicle</code> mana sobre <code>vehicle</code>, i aquest sobre <code>access</code>. Zona de vianants
+        o carrer residencial? Mireu el senyal:
+      </p>
+      <ul>
+        <li>
+          <strong>Disc vermell de pas prohibit, amb excepcions</strong> («Àrea de vianants»):{" "}
+          <code>highway=pedestrian</code>. Si hi poden entrar els autoritzats (veïns, càmera de matrícules), afegiu{" "}
+          <code>motor_vehicle=permit</code>; si només s'hi entra per anar a un aparcament o gual,{" "}
+          <code>motor_vehicle=destination</code>.
+        </li>
+        <li>
+          <strong>Senyal blau S-28</strong> (carrer residencial: casa, persones jugant i un cotxe): hi pot entrar
+          qualsevol cotxe, però a pas de persona. Poseu-hi <code>highway=living_street</code>.
+        </li>
+      </ul>
+      <p>
+        Els horaris del senyal també s'apunten, encara que el mapa encara no els llegeixi. Una restricció que només val
+        en hores d'entrada i sortida de l'escola: deixeu el tipus de carrer i afegiu{" "}
+        <code>motor_vehicle:conditional=no @ (Mo-Fr 08:45-09:15,16:15-16:45)</code>. Càrrega i descàrrega en una zona de
+        vianants: <code>motor_vehicle:conditional=delivery @ (07:00-10:30,14:00-16:30,20:30-22:00)</code>.
       </p>
 
       <h2>Eix 2. {SPEED.question}</h2>
@@ -114,18 +130,22 @@ export default function Guide() {
         És la feina on StreetComplete va millor: la capa d'aparcament us deixa marcar cada costat del carrer amb un toc.
       </p>
 
-      <h2>Bones pràctiques al editar OSM</h2>
+      <h2>Bones pràctiques en editar OSM</h2>
       <ul>
         <li>
-          <strong>Només el que heu vist</strong>, anant-hi o mirant imatges de carrer de les que ofereix l'editor iD.
-          L'edició es fa sempre a OSM.
+          <strong>Només el que heu vist</strong>, anant-hi o mirant imatges de carrer de les que ofereix l'editor iD
+          (Mapillary, Panoramax). Google Street View no: la seva llicència no ho permet. El web de l'Ajuntament sí que
+          serveix per a horaris i normes. L'edició es fa sempre a OSM.
         </li>
         <li>
           <strong>Un comentari clar per canvi</strong>, «Entorn escola Pi d'en Xandri: pas elevat i jardineres al c.
           Joan Oliver».
         </li>
         <li>
-          <strong>Talleu el carrer</strong> (iD: botó «Divideix» sobre el node) quan el canvi només afecta un tram.
+          <strong>Talleu el carrer</strong> quan el canvi només afecta un tram. A iD: cliqueu el node d'un extrem (si no
+          n'hi ha, feu doble clic a la línia per crear-lo) i premeu <kbd>X</kbd> («Divideix»); si hi arriben diversos
+          carrers, trieu quin. Feu el mateix a l'altre extrem, seleccioneu només el tram del mig i canvieu-ne les
+          etiquetes. Les relacions (línies de bus) es conserven soles.
         </li>
         <li>
           <strong>No esborreu</strong> el que no entengueu: deixeu-hi una nota d'OSM («Afegeix una nota»).
