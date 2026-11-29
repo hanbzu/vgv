@@ -53,12 +53,12 @@
 
 .green {
   background: var(--color-cat-green);
-  color: var(--color-surface);
+  color: var(--color-text);
 }
 
 .gray {
   background: var(--color-cat-gray);
-  color: var(--color-surface);
+  color: var(--color-text);
 }
 
 .closed {
