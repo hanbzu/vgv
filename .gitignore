@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Reference material we may not redistribute (a page of Alexander's The Nature of Order)
+reference/
