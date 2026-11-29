@@ -117,9 +117,8 @@ export default function Guide() {
       <h2>Bones pràctiques al editar OSM</h2>
       <ul>
         <li>
-          <strong>Només el que heu vist.</strong> Font: la vostra visita o fotos de{" "}
-          <a href="https://www.mapillary.com/app/?lat=41.46818&lng=2.08401&z=13&focus=map">Mapillary</a>. Google Street
-          View no es pot fer servir per editar OSM.
+          <strong>Només el que heu vist</strong>, anant-hi o mirant imatges de carrer de les que ofereix l'editor iD.
+          L'edició es fa sempre a OSM.
         </li>
         <li>
           <strong>Un comentari clar per canvi</strong>, «Entorn escola Pi d'en Xandri: pas elevat i jardineres al c.
