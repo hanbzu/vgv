@@ -16,8 +16,7 @@ export default function Intro() {
         <p>
           Els estudis disponibles arriben a la conclusió que, per garantir la seguretat i la independència dels nostres
           infants, cal adaptar l'entorn de les escoles per reduir el trànsit, la seva velocitat, i afegir més espais
-          d'estada i espais verds. Ho seguim cada mes amb dades d'OpenStreetMap i ho comparem amb els compromisos de
-          l'Ajuntament.
+          d'estada i espais verds.
         </p>
         <p>
           La nostra voluntat és treballar amb l'Ajuntament per avançar en aquesta direcció. En aquesta pàgina, analitzem
