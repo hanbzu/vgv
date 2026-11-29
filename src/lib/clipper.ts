@@ -21,11 +21,20 @@ export function grow(paths: Paths, metres: number): Paths {
   return out;
 }
 
+/**
+ * How close (in Clipper units, centimetres) two vertices may be before one is
+ * dropped. clipper-lib (the JS port) gets differences wrong on rings with
+ * near-duplicate vertices: holes come out with the wrong orientation and are
+ * later filled in (a park ringed by streets turned red). Native Clipper
+ * doesn't; cleaning the input first makes the JS port agree with it.
+ */
+const CLEAN_DISTANCE = 1;
+
 /** Runs one Clipper boolean operation with non-zero fill (overlapping subject paths merge) */
 export function clip(type: ClipperLib.ClipType, subject: Paths, clipPaths: Paths): Paths {
   const c = new Clipper();
-  c.AddPaths(subject, PolyType.ptSubject, true);
-  c.AddPaths(clipPaths, PolyType.ptClip, true);
+  c.AddPaths(Clipper.CleanPolygons(subject, CLEAN_DISTANCE), PolyType.ptSubject, true);
+  c.AddPaths(Clipper.CleanPolygons(clipPaths, CLEAN_DISTANCE), PolyType.ptClip, true);
   const out: Paths = [];
   c.Execute(type, out, PolyFillType.pftNonZero, PolyFillType.pftNonZero);
   return out;
