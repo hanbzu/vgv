@@ -61,6 +61,8 @@ We favour "open-hood" operation. Most things should be easily inspectable, and e
 - `src/App.tsx`: the map page (`index.html`)
 - `src/Report.tsx`: the printable report (`informe.html`, entry `src/informe.tsx`)
 - `src/Guide.tsx`: the mapping guide page (`guia.html`, entry `src/guia.tsx`); its tables come from `src/lib/taxonomy.ts`
+- `src/PetoIAdeu.tsx`: the petó i adéu simulation page (`peto-i-adeu.html`, entry `src/peto-i-adeu.tsx`); the model
+  is in `src/lib/petoIAdeu/` (see its README), the drawing and controls in `src/components/PetoIAdeuSim/`
 - `src/store.ts`: Jotai atoms
 - `src/useResults.ts`: SWR hooks that load the precomputed map and stats log
 - `src/components/`: components (no component explorer: check them in the running app)

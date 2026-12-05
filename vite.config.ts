@@ -15,8 +15,10 @@ export default defineConfig({
   base: "./",
   build: {
     outDir: `dist/${SITE_ID}`,
-    // Three pages: the map, the printable report and the mapping guide
-    rolldownOptions: { input: { main: "index.html", informe: "informe.html", guia: "guia.html" } },
+    // Four pages: the map, the printable report, the mapping guide and the petó i adéu page
+    rolldownOptions: {
+      input: { main: "index.html", informe: "informe.html", guia: "guia.html", "peto-i-adeu": "peto-i-adeu.html" },
+    },
   },
   plugins: [
     react(),

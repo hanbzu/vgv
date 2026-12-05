@@ -17,8 +17,9 @@ colour, and why, is written out in [`src/lib/classify.ts`](src/lib/classify.ts).
   to look at, A3 private), and is the ground alive (T0 living, T1 hard). Civic space is A0–A1 on any ground; usable
   green is A0–A1 on living ground.
 
-The site has three pages: the map (`index.html`), a printable report (`informe.html`) and a mapping guide for
-volunteers (`guia.html`), whose tables are generated from the taxonomy.
+The site has four pages: the map (`index.html`), a printable report (`informe.html`), a mapping guide for
+volunteers (`guia.html`), whose tables are generated from the taxonomy, and a simulation of a "petó i adéu" drop-off zone
+at 9:00 (`peto-i-adeu.html`).
 
 ## What it does
 
@@ -45,6 +46,13 @@ traffic light that explains red, yellow and green (`src/components/Intro`).
    green (shared counts half). Each shows the first month of the log, today, Compromís and Demanem.
 7. Downloads: map (SVG), areas (CSV), raw OSM data and osm2streets lanes (GeoJSON).
 
+The petó i adéu page (`peto-i-adeu.html`) simulates a drop-off zone at 9:00: three sliders set how many children
+arrive, what share comes by car and how many cars fit in the zone, and the street shows cars queuing to stop in the zone while children walk to the
+door, some of them crossing at two zebra crossings where cars must give way. Through traffic that isn't going to the
+school gets stuck in the same queue. A zone serves a few cars a minute and arrivals bunch before 9:00, so as the car share grows the queue backs up
+along the street. The run ends at 9:05, when the door closes. Every number it uses, measured or guessed, is in
+`src/lib/petoIAdeu/constants.ts` and listed on the page under «Paràmetres», folded away by default (see [`src/lib/petoIAdeu/README.md`](src/lib/petoIAdeu/README.md)).
+
 The report (`informe.html`), after the Corredor Mediterráneo's _chequeo_, prints on A4 landscape: a cover with every
 school's indicators, then one sheet per school with its three maps, bars and commitments.
 
@@ -53,6 +61,8 @@ When colours overlap, `PRIORITY` in [`src/lib/categories.ts`](src/lib/categories
 ## How it works
 
 Nothing is computed in the browser: the site only reads results computed beforehand from inputs kept in the repo.
+The one exception is the petó i adéu simulation, which runs in the browser from its constants file, with no data
+inputs.
 
 ```
  data/schools.json                       the 16 schools
@@ -97,12 +107,12 @@ Nothing is computed in the browser: the site only reads results computed beforeh
 ## Publishing
 
 The site is not announced yet: it lives in an unlisted folder, <https://hanbzu.github.io/vgv/fRosdfldrZ21spm1B4Edb/>,
-with the report at `…/informe.html` and the mapping guide at `…/guia.html`, and the site's root shows an empty page.
+with the report at `…/informe.html` and the mapping guide at `…/guia.html`, the petó i adéu page at `…/peto-i-adeu.html`, and the site's root shows an empty page.
 The folder name is `SITE_ID` in `vite.config.ts` (anyone reading the repo can find it). To publish at the root, drop
 `SITE_ID` there. How it gets there:
 [CONTRIBUTING.md → Deployment](CONTRIBUTING.md#deployment).
 
-Link previews (WhatsApp, Telegram…) come from the Open Graph tags in the three HTML files and the image
+Link previews (WhatsApp, Telegram…) come from the Open Graph tags in the four HTML files and the image
 `public/og.png`. Preview services need full URLs, so these tags say `__SITE_URL__`, which the build replaces with `SITE_URL` from
 `vite.config.ts`: change it if the site moves.
 

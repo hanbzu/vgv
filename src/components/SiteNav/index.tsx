@@ -1,8 +1,8 @@
 import styles from "./index.module.css";
 
-type Props = { current: "map" | "report" | "guide" };
+type Props = { current: "map" | "report" | "guide" | "peto" };
 
-/** Links between the site's pages: the map, the report and the mapping guide */
+/** Links between the site's pages: the map, the report, the mapping guide and the petó i adéu page */
 export default function SiteNav({ current }: Props) {
   return (
     <nav className={styles.nav}>
@@ -14,6 +14,9 @@ export default function SiteNav({ current }: Props) {
       </a>
       <a href="./guia.html" aria-current={current === "guide" ? "page" : undefined}>
         Guia per cartografiar
+      </a>
+      <a href="./peto-i-adeu.html" aria-current={current === "peto" ? "page" : undefined}>
+        Petó i adéu
       </a>
     </nav>
   );
