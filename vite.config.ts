@@ -2,12 +2,14 @@
 import { defineConfig } from "vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
-import { writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, readFileSync, writeFileSync } from "node:fs";
 
 // The site is served from an unlisted folder; the site's root shows an empty page
 const SITE_ID = "fRosdfldrZ21spm1B4Edb";
 // Full address, for link previews (written into the HTML in place of __SITE_URL__)
 const SITE_URL = `https://hanbzu.github.io/vgv/${SITE_ID}/`;
+// The site's public root, where the petó i adéu page is also published, at …/peto-i-adeu
+const PUBLIC_URL = "https://hanbzu.github.io/vgv/";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -26,8 +28,18 @@ export default defineConfig({
     {
       name: "unlisted-site",
       transformIndexHtml: (html) => html.replaceAll("__SITE_URL__", SITE_URL),
-      // An empty page at dist/index.html, so the site's root shows nothing
-      closeBundle: () => writeFileSync("dist/index.html", "<!doctype html><title></title>\n"),
+      closeBundle: () => {
+        // An empty page at dist/index.html, so the site's root shows nothing
+        writeFileSync("dist/index.html", "<!doctype html><title></title>\n");
+        // The petó i adéu page is public: a copy at the root (GitHub Pages serves it as …/peto-i-adeu), with the
+        // files it loads, and link previews pointing there, so nothing in it names the unlisted folder
+        cpSync(`dist/${SITE_ID}/assets`, "dist/assets", { recursive: true });
+        for (const file of ["favicon.svg", "og.png"]) copyFileSync(`dist/${SITE_ID}/${file}`, `dist/${file}`);
+        const page = readFileSync(`dist/${SITE_ID}/peto-i-adeu.html`, "utf8")
+          .replaceAll(SITE_URL, PUBLIC_URL)
+          .replaceAll(`${PUBLIC_URL}peto-i-adeu.html`, `${PUBLIC_URL}peto-i-adeu`);
+        writeFileSync("dist/peto-i-adeu.html", page);
+      },
     },
   ],
   resolve: {

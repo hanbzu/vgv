@@ -107,7 +107,10 @@ inputs.
 ## Publishing
 
 The site is not announced yet: it lives in an unlisted folder, <https://hanbzu.github.io/vgv/fRosdfldrZ21spm1B4Edb/>,
-with the report at `…/informe.html` and the mapping guide at `…/guia.html`, the petó i adéu page at `…/peto-i-adeu.html`, and the site's root shows an empty page.
+with the report at `…/informe.html` and the mapping guide at `…/guia.html`, and the site's root shows an empty page.
+The petó i adéu page is public, at <https://hanbzu.github.io/vgv/peto-i-adeu>: the build copies it, with the files it
+loads, to the root (`closeBundle` in `vite.config.ts`). It has no menu to the other pages, and nothing in it names the
+unlisted folder; the unlisted pages link to their own copy.
 The folder name is `SITE_ID` in `vite.config.ts` (anyone reading the repo can find it). To publish at the root, drop
 `SITE_ID` there. How it gets there:
 [CONTRIBUTING.md → Deployment](CONTRIBUTING.md#deployment).

@@ -22,7 +22,7 @@ pnpm dev
 
 ## Deployment
 
-Every push to `main` publishes the site on GitHub Pages (<https://hanbzu.github.io/vgv/fRosdfldrZ21spm1B4Edb/>, an unlisted folder: see README → Publishing) through
+Every push to `main` publishes the site on GitHub Pages (<https://hanbzu.github.io/vgv/fRosdfldrZ21spm1B4Edb/>, an unlisted folder, and the petó i adéu page at <https://hanbzu.github.io/vgv/peto-i-adeu>: see README → Publishing) through
 `.github/workflows/pages.yml`: GitHub installs the dependencies from the lockfile, runs `pnpm lint`, `pnpm test` and
 `pnpm build` (which runs `pnpm data compute` first), and serves `dist/`. Start a run by hand with `gh workflow run Pages`; follow it with `gh run watch`.
 

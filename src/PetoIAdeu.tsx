@@ -1,14 +1,12 @@
 import { Collapsible } from "@base-ui/react/collapsible";
 import PetoIAdeuSim from "src/components/PetoIAdeuSim";
-import SiteNav from "src/components/SiteNav";
 import { ASSUMPTIONS } from "src/lib/petoIAdeu/constants";
 import styles from "./PetoIAdeu.module.css";
 
-/** The petó i adéu page, in Catalan: intro, the simulation and, folded away, the table of parameters it rests on */
+/** The petó i adéu page, in Catalan, public and standalone (no menu to the other pages): intro, the simulation and, folded away, the table of parameters it rests on */
 export default function PetoIAdeu() {
   return (
     <div className={styles.page}>
-      <SiteNav current="peto" />
       <h1>Què passa al petó i adéu a les 9:00?</h1>
       <p>
         Un petó i adéu és un tros de vorera on els cotxes s'aturen un moment per deixar els infants a la porta de
