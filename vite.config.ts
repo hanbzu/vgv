@@ -2,16 +2,32 @@
 import { defineConfig } from "vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
+import { writeFileSync } from "node:fs";
+
+// The site is served from an unlisted folder; the site's root shows an empty page
+const SITE_ID = "fRosdfldrZ21spm1B4Edb";
+// Full address, for link previews (written into the HTML in place of __SITE_URL__)
+const SITE_URL = `https://hanbzu.github.io/vgv/${SITE_ID}/`;
 
 // https://vite.dev/config/
 export default defineConfig({
   // Relative paths, so the built site works from any folder (GitHub Pages serves it under /<repo>/)
   base: "./",
   build: {
+    outDir: `dist/${SITE_ID}`,
     // Three pages: the map, the printable report and the mapping guide
     rolldownOptions: { input: { main: "index.html", informe: "informe.html", guia: "guia.html" } },
   },
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
+  plugins: [
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
+    {
+      name: "unlisted-site",
+      transformIndexHtml: (html) => html.replaceAll("__SITE_URL__", SITE_URL),
+      // An empty page at dist/index.html, so the site's root shows nothing
+      closeBundle: () => writeFileSync("dist/index.html", "<!doctype html><title></title>\n"),
+    },
+  ],
   resolve: {
     alias: { src: "/src" },
   },

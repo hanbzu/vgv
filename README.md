@@ -96,12 +96,15 @@ Nothing is computed in the browser: the site only reads results computed beforeh
 
 ## Publishing
 
-The site is live at <https://hanbzu.github.io/vgv/>, with the report at <https://hanbzu.github.io/vgv/informe.html>
-and the mapping guide at <https://hanbzu.github.io/vgv/guia.html>. How it gets there:
+The site is not announced yet: it lives in an unlisted folder, <https://hanbzu.github.io/vgv/fRosdfldrZ21spm1B4Edb/>,
+with the report at `…/informe.html` and the mapping guide at `…/guia.html`, and the site's root shows an empty page.
+The folder name is `SITE_ID` in `vite.config.ts` (anyone reading the repo can find it). To publish at the root, drop
+`SITE_ID` there. How it gets there:
 [CONTRIBUTING.md → Deployment](CONTRIBUTING.md#deployment).
 
 Link previews (WhatsApp, Telegram…) come from the Open Graph tags in the three HTML files and the image
-`public/og.png`. Preview services need full URLs, so these tags name the live address: change them if the site moves.
+`public/og.png`. Preview services need full URLs, so these tags say `__SITE_URL__`, which the build replaces with `SITE_URL` from
+`vite.config.ts`: change it if the site moves.
 
 ## Development
 
