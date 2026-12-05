@@ -47,7 +47,7 @@ traffic light that explains red, yellow and green (`src/components/Intro`).
 7. Downloads: map (SVG), areas (CSV), raw OSM data and osm2streets lanes (GeoJSON).
 
 The petó i adéu page (`peto-i-adeu.html`) simulates a drop-off zone at 9:00: three sliders set how many children
-arrive, what share comes by car and how many cars fit in the zone, and the street shows cars queuing to stop in the zone while children walk to the
+arrive, what share comes by car and how many cars fit in the zone, and the street, drawn running up a tall box (2 wide by 3 tall, with the clock, playback buttons and legend inside the school) to the left of the sliders (on a phone, edge to edge above them), shows cars queuing to stop in the zone while children walk to the
 door, some of them crossing at two zebra crossings where cars must give way. Through traffic that isn't going to the
 school gets stuck in the same queue. A zone serves a few cars a minute and arrivals bunch before 9:00, so as the car share grows the queue backs up
 along the street. The run ends at 9:05, when the door closes. Every number it uses, measured or guessed, is in

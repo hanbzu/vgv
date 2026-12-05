@@ -3,18 +3,22 @@ import PetoIAdeuSim from "src/components/PetoIAdeuSim";
 import { ASSUMPTIONS } from "src/lib/petoIAdeu/constants";
 import styles from "./PetoIAdeu.module.css";
 
-/** The petó i adéu page, in Catalan, public and standalone (no menu to the other pages): intro, the simulation and, folded away, the table of parameters it rests on */
+/** The petó i adéu page, in Catalan, public and standalone (no menu to the other pages): the simulation with its intro and, folded away, the table of parameters it rests on */
 export default function PetoIAdeu() {
   return (
     <div className={styles.page}>
-      <h1>Què passa al petó i adéu a les 9:00?</h1>
-      <p>
-        Un petó i adéu és un tros de vorera on els cotxes s'aturen un moment per deixar els infants a la porta de
-        l'escola. Però una zona així només pot atendre uns quants cotxes per minut, i gairebé tothom arriba en els pocs
-        minuts abans de les 9:00. Moveu els controls i mireu què passa al carrer quan més famílies hi venen en cotxe.
-      </p>
-
-      <PetoIAdeuSim />
+      <PetoIAdeuSim>
+        <h1>Simulem un petó i adéu?</h1>
+        <p>
+          Un <b>petó i adéu</b> és un tros de vorera on els cotxes s'aturen un moment per deixar els infants a la porta
+          de l'escola. Però una zona així només pot atendre uns pocs cotxes per minut, i gairebé tothom arriba en els
+          pocs minuts abans de les 9:00.
+        </p>
+        <p>
+          <b>Caminant i en bici, hi cabem totes. En cotxe només uns pocs.</b> Moveu els controls i mireu què passa al
+          carrer quan més famílies hi venen en cotxe.
+        </p>
+      </PetoIAdeuSim>
 
       <Collapsible.Root className={styles.params}>
         <Collapsible.Trigger className={styles.paramsTrigger}>Paràmetres</Collapsible.Trigger>

@@ -14,12 +14,12 @@ import {
   STREET_LENGTH_M,
   zoneStart,
 } from "src/lib/petoIAdeu/constants";
-import { offScreenQueue, type Car, type SimState } from "src/lib/petoIAdeu/step";
+import { type Car, type SimState } from "src/lib/petoIAdeu/step";
 import styles from "./index.module.css";
 
 /**
- * Across the street, distances are drawn Y_STRETCH times their length: at 360 px wide the 120 m street is 3 px a
- * metre, and a 3.5 m lane would be 10 px tall. Along the street, metres are metres (the viewBox is in metres).
+ * Across the street, distances are drawn Y_STRETCH times their length: in a 600 px tall box the 120 m street is 5 px a
+ * metre, and a 3.5 m lane is 28 px wide. Along the street, metres are metres (the viewBox is in metres).
  */
 const Y_STRETCH = 1.6;
 /** Height of the school building strip, in drawing units */
@@ -48,33 +48,30 @@ const WOBBLE_M = 0.25;
 const wobble = (id: number, at: number, k: number) =>
   WOBBLE_M * (0.6 * Math.sin(at * 0.9 + id * 1.7 * k) + 0.4 * Math.sin(at * 2.3 + id * 0.6 + k));
 
-/** A car's colour class: a family's dropping off, queuing (stopped) or moving; through traffic moving or stopped */
-const carClass = (c: Car) =>
-  c.through
-    ? c.moving
-      ? styles.throughMoving
-      : styles.throughQueuing
-    : c.phase === "dropping"
-      ? styles.carDropping
-      : c.moving
-        ? styles.carMoving
-        : styles.carQueuing;
+/** A car's colour class: a family's or a passing car's, moving or stopped (queuing, or dropping children off) */
+const carClass = (c: Car) => {
+  const moving = c.moving && c.phase !== "dropping";
+  if (c.through) return moving ? styles.throughMoving : styles.throughQueuing;
+  return moving ? styles.carMoving : styles.carQueuing;
+};
 
-/** Top-down SVG of the street in one state of the simulation */
+/**
+ * Top-down SVG of the street in one state of the simulation, turned to run bottom to top: the school on the left,
+ * cars driving up. It is drawn along x and turned as a whole, so labels read upwards.
+ */
 export default function Street({ state }: { state: SimState }) {
-  const waiting = offScreenQueue(state);
   const start = zoneStart(state.zoneCars);
   const open = state.t >= DOOR_OPEN && state.t < DOOR_CLOSE;
   const carTop = KERB + 0.35 * Y_STRETCH;
   const carH = CAR_WIDTH_M * Y_STRETCH;
   return (
-    <div className={styles.street}>
-      <svg
-        viewBox={`0 0 ${STREET_LENGTH_M} ${HEIGHT}`}
-        width="100%"
-        role="img"
-        aria-label="Carrer amb la zona de petó i adéu davant la porta de l'escola"
-      >
+    <svg
+      className={styles.street}
+      viewBox={`0 0 ${HEIGHT} ${STREET_LENGTH_M}`}
+      role="img"
+      aria-label="Carrer amb la zona de petó i adéu davant la porta de l'escola"
+    >
+      <g transform={`translate(0 ${STREET_LENGTH_M}) rotate(-90)`}>
         <rect className={styles.opposite} x={0} y={LANE_BOTTOM} width={STREET_LENGTH_M} height={HEIGHT - LANE_BOTTOM} />
         <rect className={styles.road} x={0} y={KERB} width={STREET_LENGTH_M} height={LANE_BOTTOM - KERB} />
         <rect className={styles.zone} x={start} y={KERB} width={DROP_ZONE_END_M - start} height={LANE_BOTTOM - KERB} />
@@ -142,12 +139,7 @@ export default function Street({ state }: { state: SimState }) {
             r={0.6}
           />
         ))}
-      </svg>
-      {waiting > 0 && (
-        <div className={styles.offScreen}>
-          +{waiting} {waiting === 1 ? "cotxe fent cua" : "cotxes fent cua"} fora de la imatge
-        </div>
-      )}
-    </div>
+      </g>
+    </svg>
   );
 }
