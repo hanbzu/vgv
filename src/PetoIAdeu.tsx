@@ -17,9 +17,10 @@ export default function PetoIAdeu() {
         <h1>Petó i adéu: el simulem?</h1>
         <p>
           Un <b>petó i adéu</b> és un tros de vorera on els cotxes s'aturen uns segons sense aparcar i deixen els
-          infants a prop de la porta de l'escola. Sense saturar l'entorn de l'escola i crear situacions de risc pels
-          infants, una zona així només pot atendre uns pocs cotxes per minut. El problema: tothom ha d'arribar a pocs
-          minuts de les hores d'entrada i sortida de l'escola.
+          infants a prop de la porta de l'escola. Una zona així només pot atendre uns pocs cotxes per minut. El
+          problema: tothom ha d'arribar a pocs minuts de les hores d'entrada i sortida de l'escola. La saturació de
+          cotxes al voltant de l'escola genera situacions de risc pels infants i desincentiva l'arribada a peu i en
+          bicicleta.
         </p>
         <p>
           <b>Caminant i en bici, hi cabem totes. Però només hi ha espai per uns pocs cotxes.</b> Moveu els controls i
