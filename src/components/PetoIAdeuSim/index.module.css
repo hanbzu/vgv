@@ -356,10 +356,8 @@
 }
 
 .parent {
-  fill: var(--color-sim-parent);
-  background: var(--color-sim-parent);
-  stroke: var(--color-sim-pavement);
-  stroke-width: 0.15;
+  fill: var(--color-cat-yellow);
+  background: var(--color-cat-yellow);
 }
 
 .offScreen {
