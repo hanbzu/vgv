@@ -190,6 +190,15 @@ export const ASSUMPTIONS: Assumption[] = [
     guess: true,
   },
   {
+    name: "PARENTS_PER_WALKING_CHILD",
+    label: "Adults per infant que arriba a peu",
+    value: num(PARENTS_PER_WALKING_CHILD),
+    explanation:
+      "Per cada dos infants que arriben a peu, suposem un adult que els acompanya i després torna pel mateix camí.",
+    source: "Suposició.",
+    guess: true,
+  },
+  {
     name: "DWELL_S",
     label: "Temps aturat per deixar els infants",
     value: `${DWELL_S} s`,
@@ -349,6 +358,7 @@ export const ASSUMPTIONS: Assumption[] = [
 /** Static assumptions shown in the public parameter table; geometry and implementation details stay code-only. */
 const PUBLIC_ASSUMPTION_NAMES = new Set([
   "CHILDREN_PER_CAR",
+  "PARENTS_PER_WALKING_CHILD",
   "DOOR_OPEN / DOOR_CLOSE",
   "CAR_ARRIVAL_EARLIEST / PEAK / LATEST",
   "WALK_ARRIVAL_EARLIEST / PEAK / LATEST",
