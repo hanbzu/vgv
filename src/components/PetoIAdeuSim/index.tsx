@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAtom } from "jotai";
 import { Button } from "@base-ui/react/button";
 import { Slider } from "@base-ui/react/slider";
@@ -76,21 +76,77 @@ function SliderField({ label, value, min, max, step, shown, onChange, children }
   );
 }
 
-/** The petó i adéu simulation: a tall box with the street running up it and the clock, playback and sliders inside the school to its left, the legend across the bottom; the intro (children) goes beside it, or above it on a phone */
+/** A pause icon for the playback button. */
+const PauseIcon = () => (
+  <svg className={styles.icon} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />
+  </svg>
+);
+
+/** A play icon for the playback button. */
+const PlayIcon = () => (
+  <svg className={styles.icon} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path d="M4 2.75a.75.75 0 0 1 1.14-.64l7.2 4.65a.75.75 0 0 1 0 1.28l-7.2 4.65A.75.75 0 0 1 4 12.05z" />
+  </svg>
+);
+
+/** A restart icon for the reset button. */
+const RestartIcon = () => (
+  <svg className={styles.icon} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path
+      d="M13.5 5.5A5.5 5.5 0 1 0 14 8M13.5 2.5v3h-3"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+    />
+  </svg>
+);
+
+/** The capacity slider for the drop-off zone, shown in the folded parameters panel. */
+export function ZoneCarsControl() {
+  const [zoneCars, setZoneCars] = useAtom(zoneCarsAtom);
+
+  return (
+    <SliderField
+      label="Places al petó i adéu"
+      value={zoneCars}
+      min={ZONE_CARS_MIN}
+      max={ZONE_CARS_MAX}
+      step={1}
+      shown={`${zoneCars} cotxes`}
+      onChange={setZoneCars}
+    >
+      {num(zoneLength(zoneCars), 1)} m de vorera
+    </SliderField>
+  );
+}
+
+/** The petó i adéu simulation: a tall box with the street running up it and the clock, playback and two main sliders inside the school to its left, the legend across the bottom; the intro (children) goes beside it, or above it on a phone */
 export default function PetoIAdeuSim({ children: intro }: { children: React.ReactNode }) {
   const [children, setChildren] = useAtom(childrenAtom);
   const [carShare, setCarShare] = useAtom(carShareAtom);
-  const [zoneCars, setZoneCars] = useAtom(zoneCarsAtom);
+  const [zoneCars] = useAtom(zoneCarsAtom);
   const [sim, setSim] = useState(() => initialState(children, carShare, SEED, { zoneCars }));
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(10);
   const [showState, setShowState] = useState(false);
+  const previousZoneCars = useRef(zoneCars);
 
   /** Starts the run again from SIM_START with these slider values */
   const restart = (c: number, share: number, zone: number) => {
     setSim(initialState(c, share, SEED, { zoneCars: zone }));
     setPlaying(true);
   };
+
+  // The capacity slider lives outside this component, in the folded parameters panel.
+  useEffect(() => {
+    if (previousZoneCars.current === zoneCars) return;
+    previousZoneCars.current = zoneCars;
+    setSim(initialState(children, carShare, SEED, { zoneCars }));
+    setPlaying(true);
+  }, [zoneCars, children, carShare]);
 
   // Each animation frame runs as many steps as the simulated time that has passed at this speed
   useEffect(() => {
@@ -134,11 +190,22 @@ export default function PetoIAdeuSim({ children: intro }: { children: React.Reac
           </span>
           <p className={styles.share}>{carShareSentence(carShare)}</p>
           <div className={styles.playback}>
-            <Button className={styles.button} onClick={() => setPlaying(!playing)} disabled={over}>
-              {playing ? "Pausa" : "Reprèn"}
+            <Button
+              className={`${styles.button} ${styles.iconButton}`}
+              onClick={() => setPlaying(!playing)}
+              disabled={over}
+              aria-label={playing ? "Pausa" : "Reprèn"}
+              title={playing ? "Pausa" : "Reprèn"}
+            >
+              {playing ? <PauseIcon /> : <PlayIcon />}
             </Button>
-            <Button className={styles.button} onClick={() => restart(children, carShare, zoneCars)}>
-              Torna a començar
+            <Button
+              className={`${styles.button} ${styles.iconButton}`}
+              onClick={() => restart(children, carShare, zoneCars)}
+              aria-label="Torna a començar"
+              title="Torna a començar"
+            >
+              <RestartIcon />
             </Button>
             <ToggleGroup
               className={styles.group}
@@ -155,7 +222,7 @@ export default function PetoIAdeuSim({ children: intro }: { children: React.Reac
           </div>
           <div className={styles.controls}>
             <SliderField
-              label="Infants que arriben a les 9:00"
+              label="Infants que arriben"
               value={children}
               min={0}
               max={600}
@@ -180,20 +247,6 @@ export default function PetoIAdeuSim({ children: intro }: { children: React.Reac
             >
               {byCar} infants en cotxe (≈ {sim.carsTotal} cotxes) · {onFoot} a peu · {sim.throughTotal} cotxes de pas
             </SliderField>
-            <SliderField
-              label="Places al petó i adéu"
-              value={zoneCars}
-              min={ZONE_CARS_MIN}
-              max={ZONE_CARS_MAX}
-              step={1}
-              shown={`${zoneCars} cotxes`}
-              onChange={(v) => {
-                setZoneCars(v);
-                restart(children, carShare, v);
-              }}
-            >
-              {num(zoneLength(zoneCars), 1)} m de vorera
-            </SliderField>
           </div>
           {waiting > 0 && (
             <div className={styles.offScreen}>
@@ -212,9 +265,7 @@ export default function PetoIAdeuSim({ children: intro }: { children: React.Reac
             <span className={`${styles.swatch} ${styles.throughQueuing}`} /> cotxe de pas
           </li>
           <li>
-            <span className={`${styles.dot} ${styles.childCar}`} /> infant que baixa d'un cotxe
-          </li>
-          <li>
+            <span className={`${styles.dot} ${styles.childCar}`} />
             <span className={`${styles.dot} ${styles.childFoot}`} /> infant a peu
           </li>
         </ul>

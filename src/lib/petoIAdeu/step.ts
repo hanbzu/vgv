@@ -338,7 +338,8 @@ export function step(state: SimState, dt: number): SimState {
         car.phase = "dropping";
         car.moving = false;
         car.dwellLeft = DWELL_S;
-        car.nextExit = 0;
+        // The last child leaves when the dwell ends; siblings leave backwards from there at the normal interval.
+        car.nextExit = Math.max(0, DWELL_S - Math.max(0, car.children - 1) * CHILD_EXIT_INTERVAL_S);
         car.stops++;
       }
     }
@@ -357,7 +358,7 @@ export function step(state: SimState, dt: number): SimState {
         car.children--;
         car.nextExit += CHILD_EXIT_INTERVAL_S;
       }
-      if (car.dwellLeft <= EPS) car.phase = "leaving";
+      if (car.dwellLeft <= EPS && car.children === 0) car.phase = "leaving";
     }
     if (car.x - CAR_LENGTH_M >= STREET_LENGTH_M) {
       counters[car.through ? "throughGone" : "carsGone"]++;

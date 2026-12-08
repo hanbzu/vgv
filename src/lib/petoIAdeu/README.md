@@ -14,8 +14,9 @@ numbers in `constants.ts` alone: no data inputs. The page (`peto-i-adeu.html`) d
   0 m                                                             STREET_LENGTH_M
 ```
 
-- Three sliders set a run: children arriving, share by car, and places in the drop-off zone (2–6 cars). The zone
-  always ends at `DROP_ZONE_END_M` and grows to the left (`zoneStart`).
+- Three sliders set a run: children arriving and share by car in the simulation, plus places in the drop-off zone
+  (2–6 cars) in the folded «Paràmetres» section. The zone always ends at `DROP_ZONE_END_M` and grows to the left
+  (`zoneStart`).
 - `constants.ts`: every number, each with a Catalan label, explanation and source. The page's assumptions table is
   `ASSUMPTIONS`.
 - `random.ts`: a seeded PRNG (mulberry32) and the triangular draw. Same sliders, same run.
@@ -45,7 +46,8 @@ reception, and a petó i adéu makes no sense. `step()` itself doesn't stop ther
 3. **Cars**, front to back. Each advances `min(speed × dt, room to the car in front − gap)`. One that hasn't dropped
    off yet also stops at the zone's end: it pulls up to the front of the zone, so that a second car fits behind it.
    A car **entirely inside the zone** that can't go further (zone's end, or the car in front) stops for `DWELL_S`,
-   letting a child out every `CHILD_EXIT_INTERVAL_S`, then drives off. Cars never overtake: a car that has dropped off
+   letting children out at the end of that interval, staggered by `CHILD_EXIT_INTERVAL_S` when there is more than one,
+   then drives off. Cars never overtake: a car that has dropped off
    waits behind one still dropping. A car that hasn't reached a zebra crossing stops `CAR_GAP_M` before it while a
    child is on it, waiting at its kerb, or within `APPROACH_M` of it, and also when there's no room past it to clear
    it: cars never stop on a crossing.

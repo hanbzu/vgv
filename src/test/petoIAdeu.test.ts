@@ -7,6 +7,7 @@ import {
   CROSSING_LEFT_X_M,
   CROSSING_RIGHT_X_M,
   CROSSING_WIDTH_M,
+  DEFAULT_ZONE_CARS,
   DOOR_OPEN,
   DROP_ZONE_END_M,
   SIM_START,
@@ -98,6 +99,30 @@ describe("step", () => {
       if (!through.has(id)) expect(stoppedFor.get(id)).toBeCloseTo(DWELL_S, 5);
     }
     expect(through.size).toBeGreaterThan(0);
+  });
+
+  it("lets a child out at the end of the car's dwell time", () => {
+    let s = createState([{ id: 0, time: SIM_START, children: 1, through: false }], [], {
+      children: 1,
+      carShare: 1,
+      zoneCars: DEFAULT_ZONE_CARS,
+    });
+    let dropStartedAt: number | undefined;
+    let childExitedAt: number | undefined;
+
+    for (let i = 0; i < 10_000 && !finished(s); i++) {
+      const next = step(s, DT_S);
+      const before = s.cars.find((c) => c.id === 0);
+      const after = next.cars.find((c) => c.id === 0);
+      if (before?.phase !== "dropping" && after?.phase === "dropping") dropStartedAt = next.t;
+      if (next.nextDotId > s.nextDotId) childExitedAt ??= next.t;
+      s = next;
+    }
+
+    expect(dropStartedAt).toBeDefined();
+    expect(childExitedAt).toBeDefined();
+    if (dropStartedAt === undefined || childExitedAt === undefined) return;
+    expect(childExitedAt - dropStartedAt).toBeCloseTo(DWELL_S, 1);
   });
 
   it.each([2, 4, 6])(

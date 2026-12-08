@@ -1,5 +1,5 @@
 import { Collapsible } from "@base-ui/react/collapsible";
-import PetoIAdeuSim from "src/components/PetoIAdeuSim";
+import PetoIAdeuSim, { ZoneCarsControl } from "src/components/PetoIAdeuSim";
 import { ASSUMPTIONS } from "src/lib/petoIAdeu/constants";
 import styles from "./PetoIAdeu.module.css";
 
@@ -23,6 +23,9 @@ export default function PetoIAdeu() {
       <Collapsible.Root className={styles.params}>
         <Collapsible.Trigger className={styles.paramsTrigger}>Paràmetres</Collapsible.Trigger>
         <Collapsible.Panel>
+          <div className={styles.paramsControl}>
+            <ZoneCarsControl />
+          </div>
           <p>
             Tots els números de la simulació. Els marcats com a <span className={styles.guess}>suposició</span> no estan
             mesurats: si en teniu dades millors, digueu-nos-ho.
