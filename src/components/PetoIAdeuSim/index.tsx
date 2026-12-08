@@ -200,15 +200,41 @@ export default function PetoIAdeuSim({ children: intro }: { children: React.Reac
   const [dwellS] = useAtom(dwellSAtom);
   const [throughPerHour] = useAtom(throughPerHourAtom);
   const [sim, setSim] = useState(() => initialState(children, carShare, SEED, { zoneCars, dwellS, throughPerHour }));
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(10);
   const [showState, setShowState] = useState(false);
   const previousParameters = useRef({ zoneCars, dwellS, throughPerHour });
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  /** Starts the first run once at least 30% of the simulation box is visible. */
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setHasStarted(true);
+      setPlaying(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.3) return;
+        setHasStarted(true);
+        setPlaying(true);
+        observer.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
 
   /** Starts the run again from SIM_START with these slider values */
   const restart = (c: number, share: number, zone: number) => {
     setSim(initialState(c, share, SEED, { zoneCars: zone, dwellS, throughPerHour }));
-    setPlaying(true);
+    if (hasStarted) setPlaying(true);
   };
 
   // The parameter sliders live outside this component, in the folded parameters panel.
@@ -218,12 +244,12 @@ export default function PetoIAdeuSim({ children: intro }: { children: React.Reac
       return;
     previousParameters.current = { zoneCars, dwellS, throughPerHour };
     setSim(initialState(children, carShare, SEED, { zoneCars, dwellS, throughPerHour }));
-    setPlaying(true);
-  }, [zoneCars, dwellS, throughPerHour, children, carShare]);
+    if (hasStarted) setPlaying(true);
+  }, [zoneCars, dwellS, throughPerHour, children, carShare, hasStarted]);
 
   // Each animation frame runs as many steps as the simulated time that has passed at this speed
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !hasStarted) return;
     let last = performance.now();
     let owed = 0;
     let frame = requestAnimationFrame(function tick(now) {
@@ -239,7 +265,7 @@ export default function PetoIAdeuSim({ children: intro }: { children: React.Reac
       frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
-  }, [playing, speed]);
+  }, [playing, speed, hasStarted]);
 
   const over = sim.t >= SIM_END;
   useEffect(() => {
@@ -256,7 +282,7 @@ export default function PetoIAdeuSim({ children: intro }: { children: React.Reac
   return (
     <div className={styles.sim}>
       <div className={styles.intro}>{intro}</div>
-      <div className={styles.box}>
+      <div className={styles.box} ref={boxRef}>
         <div className={styles.side}>
           <span className={sim.t >= DOOR_CLOSE ? `${styles.clock} ${styles.late}` : styles.clock}>
             {formatClock(sim.t)}
