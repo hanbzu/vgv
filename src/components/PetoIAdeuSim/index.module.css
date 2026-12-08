@@ -358,6 +358,8 @@
 .parent {
   fill: var(--color-cat-yellow);
   background: var(--color-cat-yellow);
+  stroke: var(--color-text);
+  stroke-width: 0.15;
 }
 
 .offScreen {
