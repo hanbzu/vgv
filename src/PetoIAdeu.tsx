@@ -11,12 +11,12 @@ export default function PetoIAdeu() {
         <h1>Simulem un petó i adéu?</h1>
         <p>
           Un <b>petó i adéu</b> és un tros de vorera on els cotxes s'aturen un moment per deixar els infants a la porta
-          de l'escola. Però una zona així només pot atendre uns pocs cotxes per minut, i gairebé tothom arriba en els
-          pocs minuts abans de les 9:00.
+          de l'escola. Sense saturar l'entorn de l'escola, una zona així només pot atendre uns pocs cotxes per minut. El
+          problema: tothom ha d'arribar a pocs minuts de les hores d'entrada i sortida de l'escola.
         </p>
         <p>
-          <b>Caminant i en bici, hi cabem totes. En cotxe només uns pocs.</b> Moveu els controls i mireu què passa al
-          carrer quan més famílies hi venen en cotxe.
+          <b>Caminant i en bici, hi cabem totes. Però només hi ha espai per uns pocs cotxes.</b> Moveu els controls i
+          mireu què passa al carrer quan més famílies hi venen en cotxe.
         </p>
       </PetoIAdeuSim>
 
