@@ -56,8 +56,20 @@
 
 @media (max-width: 639px) {
   .box {
-    /* Keep the browser's overlay scrollbar over the opposite pavement, not the street drawing. */
-    border-right: 1rem solid var(--color-sim-pavement);
+    /* Reserve the scrollbar gap inside the frame without drawing a border edge beside the street. */
+    padding-right: 1rem;
+    background: linear-gradient(
+      to right,
+      var(--color-sim-school) 0,
+      var(--color-sim-school) calc(100% - 1rem - 1px),
+      var(--color-sim-pavement) calc(100% - 1rem - 1px),
+      var(--color-sim-pavement) 100%
+    );
+  }
+
+  .box .side {
+    align-self: stretch;
+    background: var(--color-sim-school);
   }
 }
 
@@ -73,8 +85,8 @@
 
 /* Same colour as the school strip in the drawing, so it reads as the school's inside */
 .side {
-  /* Reserve the legend's current height; if the controls grow past it, the legend can overlap them. */
-  padding: 1.25rem 0 8rem 1.25rem;
+  /* The legend shares this cell and can overlap the controls if they grow past the street height. */
+  padding: 1.25rem 0 0 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -154,7 +166,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .button {
@@ -202,7 +214,7 @@
 }
 
 .option {
-  padding: 0 0.6rem;
+  padding: 0 0.4rem;
   font: inherit;
   font-size: 0.85rem;
   color: var(--color-text);

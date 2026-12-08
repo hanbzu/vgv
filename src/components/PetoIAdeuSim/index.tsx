@@ -27,12 +27,10 @@ const num = (n: number, digits = 0) => n.toLocaleString("ca", { maximumFractionD
 
 /** How many of the families come by car, as "1 de cada X" with X rounded, in a sentence */
 const carShareSentence = (share: number) => {
-  if (share === 0) return "En aquesta simulació cap família arriba en cotxe";
-  if (share === 1) return "En aquesta simulació totes les famílies arriben en cotxe";
+  if (share === 0) return "Cap família arriba en cotxe";
+  if (share === 1) return "Totes les famílies arriben en cotxe";
   const x = Math.round(1 / share);
-  return x === 1
-    ? "En aquesta simulació gairebé totes les famílies arriben en cotxe"
-    : `En aquesta simulació 1 de cada ${x} famílies arriben en cotxe`;
+  return x === 1 ? "Gairebé totes les famílies arriben en cotxe" : `1 de cada ${x} famílies arriben en cotxe`;
 };
 
 declare global {
