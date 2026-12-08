@@ -250,7 +250,7 @@ export default function PetoIAdeuSim({ children: intro }: { children: React.Reac
           </div>
           {waiting > 0 && (
             <div className={styles.offScreen}>
-              +{waiting} {waiting === 1 ? "cotxe fent cua" : "cotxes fent cua"} fora de la imatge, a sota
+              +{waiting} {waiting === 1 ? "cotxe" : "cotxes"} fora de la imatge
             </div>
           )}
         </div>
