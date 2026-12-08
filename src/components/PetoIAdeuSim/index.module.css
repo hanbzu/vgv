@@ -31,24 +31,6 @@
   .sim .street {
     height: 85svh;
   }
-
-  /* Shares the school's cell with the controls, pushed to its bottom: there is room beside the street */
-  .box .legend {
-    grid-column: 1;
-    grid-row: 1;
-    align-self: end;
-    grid-template-columns: 1fr;
-  }
-
-  .box .side {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .box .street {
-    grid-column: 2;
-    grid-row: 1;
-  }
 }
 
 .intro > :first-child {
@@ -72,10 +54,27 @@
   background: var(--color-sim-school);
 }
 
+@media (max-width: 639px) {
+  .box {
+    /* Keep the browser's overlay scrollbar over the opposite pavement, not the street drawing. */
+    border-right: 1rem solid var(--color-sim-pavement);
+  }
+}
+
+.box .side {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.box .street {
+  grid-column: 2;
+  grid-row: 1;
+}
+
 /* Same colour as the school strip in the drawing, so it reads as the school's inside */
 .side {
-  /* No bottom padding: the legend under it has its own */
-  padding: 1.25rem 1.25rem 0;
+  /* Reserve the legend's current height; if the controls grow past it, the legend can overlap them. */
+  padding: 1.25rem 0 8rem 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -351,7 +350,7 @@
 
 /* Legend */
 
-/* On a phone, across the bottom of the box, under the street; wide, at the bottom of the school (media query above) */
+/* At every width, at the bottom of the school's cell */
 .legend {
   grid-column: 1 / -1;
   display: grid;
@@ -362,6 +361,14 @@
   list-style: none;
   font-size: 0.8rem;
   color: var(--color-text);
+}
+
+/* Keep the legend in the school's cell at every width; if the controls grow, it may overlap them. */
+.box .legend {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  grid-template-columns: 1fr;
 }
 
 .legend li {
