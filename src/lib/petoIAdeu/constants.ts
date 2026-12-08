@@ -1,6 +1,6 @@
 /**
- * Every number the petó i adéu simulation uses. The page's assumptions table is rendered from ASSUMPTIONS below,
- * so the page and the code cannot disagree. Times are seconds since midnight.
+ * Every number the petó i adéu simulation uses. The page's public assumptions table is rendered from ASSUMPTIONS below,
+ * while internal timing constants are documented in the simulation README. Times are seconds since midnight.
  */
 
 /** Seconds since midnight for a time of day */
@@ -308,15 +308,6 @@ export const ASSUMPTIONS: Assumption[] = [
       "Cotxes que passen pel carrer i no van a l'escola. Arriben a l'atzar, a un ritme constant, i no s'aturen al petó i adéu, però com que no poden avançar queden encallats a la mateixa cua.",
     source: "Suposició.",
     guess: true,
-  },
-  {
-    name: "SIM_START / SIM_END, DT_S",
-    label: "Temps simulat",
-    value: `${formatHm(SIM_START)} – ${formatHm(SIM_END)}, passos de ${num(DT_S)} s`,
-    explanation:
-      "El tros de matí que es simula, i cada quant es mou tot. S'acaba quan tanca la porta: qui encara no ha entrat ho haurà de fer per consergeria.",
-    source: "Elecció del model.",
-    guess: false,
   },
   {
     name: "SEED",

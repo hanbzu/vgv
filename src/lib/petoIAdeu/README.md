@@ -17,8 +17,10 @@ numbers in `constants.ts` alone: no data inputs. The page (`peto-i-adeu.html`) d
 - Three sliders set a run: children arriving and share by car in the simulation, plus places in the drop-off zone
   (2–6 cars) in the folded «Paràmetres» section. The zone always ends at `DROP_ZONE_END_M` and grows to the left
   (`zoneStart`).
-- `constants.ts`: every number, each with a Catalan label, explanation and source. The page's assumptions table is
-  `ASSUMPTIONS`.
+- `constants.ts`: every number used by the model. The page's public assumptions table is `ASSUMPTIONS`; internal
+  timing constants are documented here instead of shown as parameters.
+- Internal timing: `SIM_START` is 8:52, `SIM_END` is 9:05 (`DOOR_CLOSE`), and `DT_S` advances the simulation in
+  0.1-second steps.
 - `random.ts`: a seeded PRNG (mulberry32) and the triangular draw. Same sliders, same run.
 - `arrivals.ts`: (children, car share, seed) → cars (1 or 2 children each, `CHILDREN_PER_CAR` on average) and walking
   groups (`WALK_GROUP_SIZE`), each with an arrival time from a triangular distribution. Cars come later (8:53 – 8:58 –
