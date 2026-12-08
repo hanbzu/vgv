@@ -1,4 +1,4 @@
-/* Narrow screens: the intro, then the street box edge to edge. Wide: the box, with the intro in a column to its right */
+/* Narrow screens: the intro, then the street box edge to edge. Wide: the box and intro take 60% and 40% respectively */
 .sim {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -7,7 +7,7 @@
 
 @media (min-width: 640px) {
   .sim {
-    grid-template-columns: auto minmax(220px, 1fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     align-items: start;
     column-gap: 2rem;
   }
@@ -24,7 +24,7 @@
   .sim .box {
     grid-column: 1;
     grid-row: 1;
-    width: calc(85svh * 2 / 3);
+    width: 100%;
     margin: 0;
   }
 
