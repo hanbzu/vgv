@@ -43,6 +43,7 @@
   --color-sim-through-queuing: #4d6378;
   --color-sim-child-car: var(--color-sim-car-moving);
   --color-sim-child-foot: var(--color-text-muted);
+  --color-sim-parent: #6f5a8e;
   --color-sim-late: #b3261e;
 
   font-family: var(--font-ui);

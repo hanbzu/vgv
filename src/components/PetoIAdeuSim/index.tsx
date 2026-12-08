@@ -8,15 +8,19 @@ import { split } from "src/lib/petoIAdeu/arrivals";
 import {
   DT_S,
   DOOR_CLOSE,
+  DWELL_S_MAX,
+  DWELL_S_MIN,
   SEED,
   SIM_END,
+  THROUGH_PER_HOUR_MAX,
+  THROUGH_PER_HOUR_MIN,
   ZONE_CARS_MAX,
   ZONE_CARS_MIN,
   formatClock,
   zoneLength,
 } from "src/lib/petoIAdeu/constants";
 import { initialState, offScreenQueue, step, type SimState } from "src/lib/petoIAdeu/step";
-import { carShareAtom, childrenAtom, zoneCarsAtom } from "src/store";
+import { carShareAtom, childrenAtom, dwellSAtom, throughPerHourAtom, zoneCarsAtom } from "src/store";
 import Street from "./Street";
 import styles from "./index.module.css";
 
@@ -51,14 +55,29 @@ type SliderFieldProps = {
   onChange: (v: number) => void;
   /** A note under the slider */
   children?: React.ReactNode;
+  /** Whether to show the visible caption above the slider */
+  showLabel?: boolean;
+  /** Whether to put the value below a full-width slider */
+  stackValue?: boolean;
 };
 
 /** A labelled slider with its value printed next to it, and an optional note under it */
-function SliderField({ label, value, min, max, step, shown, onChange, children }: SliderFieldProps) {
+function SliderField({
+  label,
+  value,
+  min,
+  max,
+  step,
+  shown,
+  onChange,
+  children,
+  showLabel = true,
+  stackValue = false,
+}: SliderFieldProps) {
   return (
     <div className={styles.field}>
-      <span className={styles.caption}>{label}</span>
-      <div className={styles.sliderRow}>
+      {showLabel && <span className={styles.caption}>{label}</span>}
+      <div className={`${styles.sliderRow} ${stackValue ? styles.stackedSliderRow : ""}`}>
         <Slider.Root className={styles.slider} value={value} min={min} max={max} step={step} onValueChange={onChange}>
           <Slider.Control className={styles.control}>
             <Slider.Track className={styles.track}>
@@ -103,7 +122,13 @@ const RestartIcon = () => (
 );
 
 /** The capacity slider for the drop-off zone, shown in the folded parameters panel. */
-export function ZoneCarsControl() {
+export function ZoneCarsControl({
+  showLabel = true,
+  stackValue = false,
+}: {
+  showLabel?: boolean;
+  stackValue?: boolean;
+}) {
   const [zoneCars, setZoneCars] = useAtom(zoneCarsAtom);
 
   return (
@@ -115,9 +140,55 @@ export function ZoneCarsControl() {
       step={1}
       shown={`${zoneCars} cotxes`}
       onChange={setZoneCars}
+      showLabel={showLabel}
+      stackValue={stackValue}
     >
       {num(zoneLength(zoneCars), 1)} m de vorera
     </SliderField>
+  );
+}
+
+/** The dwell-time slider for the parameter panel. */
+export function DwellControl({ showLabel = true, stackValue = false }: { showLabel?: boolean; stackValue?: boolean }) {
+  const [dwellS, setDwellS] = useAtom(dwellSAtom);
+
+  return (
+    <SliderField
+      label="Temps aturat per deixar els infants"
+      value={dwellS}
+      min={DWELL_S_MIN}
+      max={DWELL_S_MAX}
+      step={5}
+      shown={`${dwellS} s`}
+      onChange={setDwellS}
+      showLabel={showLabel}
+      stackValue={stackValue}
+    />
+  );
+}
+
+/** The through-traffic slider for the parameter panel. */
+export function ThroughTrafficControl({
+  showLabel = true,
+  stackValue = false,
+}: {
+  showLabel?: boolean;
+  stackValue?: boolean;
+}) {
+  const [throughPerHour, setThroughPerHour] = useAtom(throughPerHourAtom);
+
+  return (
+    <SliderField
+      label="Cotxes de pas"
+      value={throughPerHour}
+      min={THROUGH_PER_HOUR_MIN}
+      max={THROUGH_PER_HOUR_MAX}
+      step={10}
+      shown={`${throughPerHour} per hora`}
+      onChange={setThroughPerHour}
+      showLabel={showLabel}
+      stackValue={stackValue}
+    />
   );
 }
 
@@ -126,25 +197,29 @@ export default function PetoIAdeuSim({ children: intro }: { children: React.Reac
   const [children, setChildren] = useAtom(childrenAtom);
   const [carShare, setCarShare] = useAtom(carShareAtom);
   const [zoneCars] = useAtom(zoneCarsAtom);
-  const [sim, setSim] = useState(() => initialState(children, carShare, SEED, { zoneCars }));
+  const [dwellS] = useAtom(dwellSAtom);
+  const [throughPerHour] = useAtom(throughPerHourAtom);
+  const [sim, setSim] = useState(() => initialState(children, carShare, SEED, { zoneCars, dwellS, throughPerHour }));
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(10);
   const [showState, setShowState] = useState(false);
-  const previousZoneCars = useRef(zoneCars);
+  const previousParameters = useRef({ zoneCars, dwellS, throughPerHour });
 
   /** Starts the run again from SIM_START with these slider values */
   const restart = (c: number, share: number, zone: number) => {
-    setSim(initialState(c, share, SEED, { zoneCars: zone }));
+    setSim(initialState(c, share, SEED, { zoneCars: zone, dwellS, throughPerHour }));
     setPlaying(true);
   };
 
-  // The capacity slider lives outside this component, in the folded parameters panel.
+  // The parameter sliders live outside this component, in the folded parameters panel.
   useEffect(() => {
-    if (previousZoneCars.current === zoneCars) return;
-    previousZoneCars.current = zoneCars;
-    setSim(initialState(children, carShare, SEED, { zoneCars }));
+    const previous = previousParameters.current;
+    if (previous.zoneCars === zoneCars && previous.dwellS === dwellS && previous.throughPerHour === throughPerHour)
+      return;
+    previousParameters.current = { zoneCars, dwellS, throughPerHour };
+    setSim(initialState(children, carShare, SEED, { zoneCars, dwellS, throughPerHour }));
     setPlaying(true);
-  }, [zoneCars, children, carShare]);
+  }, [zoneCars, dwellS, throughPerHour, children, carShare]);
 
   // Each animation frame runs as many steps as the simulated time that has passed at this speed
   useEffect(() => {
@@ -266,15 +341,20 @@ export default function PetoIAdeuSim({ children: intro }: { children: React.Reac
             <span className={`${styles.dot} ${styles.childCar}`} />
             <span className={`${styles.dot} ${styles.childFoot}`} /> infant a peu
           </li>
+          <li>
+            <span className={`${styles.dot} ${styles.parent}`} /> adult acompanyant
+          </li>
         </ul>
       </div>
 
-      <div className={styles.inspect}>
-        <Button className={styles.link} onClick={() => setShowState(!showState)}>
-          {showState ? "amaga l'estat" : "veure l'estat"}
-        </Button>
-        {showState && <pre className={styles.state}>{JSON.stringify(sim, null, 1)}</pre>}
-      </div>
+      {import.meta.env.DEV && (
+        <div className={styles.inspect}>
+          <Button className={styles.link} onClick={() => setShowState(!showState)}>
+            {showState ? "amaga l'estat" : "veure l'estat"}
+          </Button>
+          {showState && <pre className={styles.state}>{JSON.stringify(sim, null, 1)}</pre>}
+        </div>
+      )}
     </div>
   );
 }

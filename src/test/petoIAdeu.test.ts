@@ -10,6 +10,7 @@ import {
   DEFAULT_ZONE_CARS,
   DOOR_OPEN,
   DROP_ZONE_END_M,
+  PARENTS_PER_WALKING_CHILD,
   SIM_START,
   SIM_END,
   DT_S,
@@ -50,6 +51,11 @@ describe("makeArrivals", () => {
     expect(byCar).toBe(100);
     expect(onFoot).toBe(234);
     expect(cars.every((c) => (c.through ? c.children === 0 : c.children === 1 || c.children === 2))).toBe(true);
+  });
+
+  it("adds parents in proportion to children arriving on foot", () => {
+    const { parents } = makeArrivals(334, 0.3, SEED, 0);
+    expect(parents).toHaveLength(Math.round(334 * (1 - 0.3) * PARENTS_PER_WALKING_CHILD));
   });
 });
 
@@ -99,6 +105,17 @@ describe("step", () => {
       if (!through.has(id)) expect(stoppedFor.get(id)).toBeCloseTo(DWELL_S, 5);
     }
     expect(through.size).toBeGreaterThan(0);
+  });
+
+  it("uses the configured dwell time for a run", () => {
+    const dwellS = 20;
+    const stoppedFor = new Map<number, number>();
+    runAll(initialState(334, 0.3, SEED, { dwellS }), (_, next) => {
+      for (const car of next.cars)
+        if (car.phase === "dropping") stoppedFor.set(car.id, (stoppedFor.get(car.id) ?? 0) + DT_S);
+    });
+    expect(stoppedFor.size).toBeGreaterThan(0);
+    for (const duration of stoppedFor.values()) expect(duration).toBeCloseTo(dwellS, 5);
   });
 
   it("lets a child out at the end of the car's dwell time", () => {
@@ -196,6 +213,22 @@ describe("step", () => {
     while (s.t < DOOR_OPEN - DT_S) s = step(s, DT_S);
     expect(inside(s)).toBe(0);
     expect(s.dots.filter((d) => d.path.length === 1).length).toBeGreaterThan(0);
+  });
+
+  it("sends parents back to the street after the door opens", () => {
+    const parent = { id: 0, time: SIM_START, fromLeft: true, opposite: false };
+    let s = createState([], [], { children: 0, carShare: 0, zoneCars: DEFAULT_ZONE_CARS }, [parent]);
+
+    while (s.t < DOOR_OPEN - DT_S) s = step(s, DT_S);
+    expect(s.dots.some((d) => d.kind === "parent" && !d.returning && d.path.length === 1)).toBe(true);
+
+    while (!s.dots.some((d) => d.kind === "parent" && d.returning) && s.t < DOOR_OPEN + 30) s = step(s, DT_S);
+    expect(s.dots.some((d) => d.kind === "parent" && d.returning)).toBe(true);
+    expect(inside(s)).toBe(0);
+    expect(outside(s)).toEqual({ byCar: 0, onFoot: 0 });
+
+    while (s.t < SIM_END) s = step(s, DT_S);
+    expect(s.dots.filter((d) => d.kind === "parent")).toHaveLength(0);
   });
 
   it("counts as late, when the door closes, everyone already here who isn't inside", () => {

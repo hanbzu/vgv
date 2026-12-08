@@ -1,5 +1,5 @@
 .page {
-  max-width: 820px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 1.25rem 1rem 3rem;
   line-height: 1.5;
@@ -31,7 +31,7 @@
 
 .table {
   width: 100%;
-  min-width: 640px;
+  min-width: 600px;
   table-layout: fixed;
   overflow-wrap: anywhere;
   border-collapse: collapse;
@@ -47,40 +47,64 @@
   vertical-align: top;
 }
 
-.table code {
-  display: block;
-  font-size: 0.7rem;
-  color: var(--color-text-muted);
-}
-
 .valueCell {
   font-weight: 600;
 }
 
-/* Fixed column shares: what, value, why, source; narrower screens scroll sideways */
-.table th:nth-child(1) {
-  width: 22%;
+.source {
+  color: var(--color-text-muted);
+  font-style: italic;
 }
 
-.table th:nth-child(2) {
-  width: 15%;
+/* Fixed column shares on larger screens: what, value, why and source together */
+@media (min-width: 640px) {
+  .table td:nth-child(1) {
+    width: 20%;
+  }
+
+  .table td:nth-child(2) {
+    width: 25%;
+  }
+
+  .table td:nth-child(3) {
+    width: 55%;
+  }
 }
 
-.table th:nth-child(3) {
-  width: 36%;
-}
+@media (max-width: 639px) {
+  .table {
+    min-width: 0;
+    display: block;
+  }
 
-.table th:nth-child(4) {
-  width: 27%;
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table tr {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table td {
+    padding: 0.15rem 0;
+    border: 0;
+  }
+
+  .table td:first-child {
+    font-weight: 600;
+  }
+
+  .table td:nth-child(2) {
+    padding: 0.4rem 0;
+  }
 }
 
 .params {
   margin-top: 2.5rem;
-}
-
-.paramsControl {
-  max-width: 32rem;
-  margin: 1.5rem 0 2rem;
 }
 
 .paramsTrigger {

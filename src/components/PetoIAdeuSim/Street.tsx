@@ -7,14 +7,13 @@ import {
   DOOR_OPEN,
   DOOR_X_M,
   DROP_ZONE_END_M,
-  DWELL_S,
   LANE_WIDTH_M,
   OPPOSITE_PAVEMENT_WIDTH_M,
   PAVEMENT_WIDTH_M,
   STREET_LENGTH_M,
   zoneStart,
 } from "src/lib/petoIAdeu/constants";
-import { type Car, type SimState } from "src/lib/petoIAdeu/step";
+import { type Car, type Dot, type SimState } from "src/lib/petoIAdeu/step";
 import styles from "./index.module.css";
 
 /**
@@ -38,11 +37,11 @@ const HEIGHT = Y(PAVEMENT_WIDTH_M + LANE_WIDTH_M + OPPOSITE_PAVEMENT_WIDTH_M);
 /** The stripes of a zebra crossing: bars along the street, half a metre wide and half a metre apart, across the lane */
 const STRIPES = Array.from({ length: Math.floor(LANE_WIDTH_M / 1) }, (_, i) => PAVEMENT_WIDTH_M + 0.4 + i);
 
-/** How far a child strays from a straight line, at most, in metres */
+/** How far a person strays from a straight line, at most, in metres */
 const WOBBLE_M = 0.25;
 
 /**
- * A child's sway while walking, drawn only (the model walks straight): a smooth offset that depends on where the
+ * A person's sway while walking, drawn only (the model walks straight): a smooth offset that depends on where the
  * child is along the way (`at`), not on time, so it's still while waiting and looks the same at any speed.
  */
 const wobble = (id: number, at: number, k: number) =>
@@ -53,6 +52,12 @@ const carClass = (c: Car) => {
   const moving = c.moving && c.phase !== "dropping";
   if (c.through) return moving ? styles.throughMoving : styles.throughQueuing;
   return moving ? styles.carMoving : styles.carQueuing;
+};
+
+/** A person's colour class: children by how they arrived, or a parent walking back */
+const personClass = (d: Dot) => {
+  if (d.kind === "parent") return styles.parent;
+  return d.fromCar ? styles.childCar : styles.childFoot;
 };
 
 /**
@@ -124,7 +129,7 @@ export default function Street({ state }: { state: SimState }) {
                 cy={carTop + carH / 2}
                 r={1}
                 pathLength={1}
-                strokeDasharray={`${Math.max(0, c.dwellLeft / DWELL_S)} 1`}
+                strokeDasharray={`${Math.max(0, c.dwellLeft / state.dwellS)} 1`}
               />
             )}
           </g>
@@ -133,7 +138,7 @@ export default function Street({ state }: { state: SimState }) {
         {state.dots.map((d) => (
           <circle
             key={d.id}
-            className={d.fromCar ? styles.childCar : styles.childFoot}
+            className={personClass(d)}
             cx={d.x + wobble(d.id, d.y, 1)}
             cy={Y(d.y + wobble(d.id, d.x, 2))}
             r={0.6}

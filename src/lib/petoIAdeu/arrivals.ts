@@ -3,6 +3,7 @@ import {
   CAR_ARRIVAL_LATEST,
   CAR_ARRIVAL_PEAK,
   CHILDREN_PER_CAR,
+  PARENTS_PER_WALKING_CHILD,
   SIM_END,
   SIM_START,
   THROUGH_PER_HOUR,
@@ -20,6 +21,9 @@ export type CarArrival = { id: number; time: number; children: number; through: 
 
 /** A group of children on foot due to appear at one end of the school-side pavement, or of the opposite one */
 export type WalkerArrival = { id: number; time: number; children: number; fromLeft: boolean; opposite: boolean };
+
+/** A parent due to walk to the door and back to the edge they came from */
+export type ParentArrival = { id: number; time: number; fromLeft: boolean; opposite: boolean };
 
 /** How the children split between car and foot */
 export function split(children: number, carShare: number) {
@@ -58,7 +62,7 @@ export function makeArrivals(
   carShare: number,
   seed: number,
   throughPerHour = THROUGH_PER_HOUR,
-): { cars: CarArrival[]; walkers: WalkerArrival[] } {
+): { cars: CarArrival[]; walkers: WalkerArrival[]; parents: ParentArrival[] } {
   const rand = mulberry32(seed);
   const carTime = () => triangular(rand(), CAR_ARRIVAL_EARLIEST, CAR_ARRIVAL_PEAK, CAR_ARRIVAL_LATEST);
   const walkTime = () => triangular(rand(), WALK_ARRIVAL_EARLIEST, WALK_ARRIVAL_PEAK, WALK_ARRIVAL_LATEST);
@@ -81,7 +85,15 @@ export function makeArrivals(
     }))
     .sort(byTime)
     .map((w, id) => ({ id, ...w }));
-  return { cars, walkers };
+  const parentRand = mulberry32(seed + 2000);
+  const parents = Array.from({ length: Math.round(onFoot * PARENTS_PER_WALKING_CHILD) }, () => ({
+    time: triangular(parentRand(), WALK_ARRIVAL_EARLIEST, WALK_ARRIVAL_PEAK, WALK_ARRIVAL_LATEST),
+    fromLeft: parentRand() < WALK_FROM_LEFT_SHARE,
+    opposite: parentRand() < WALK_OPPOSITE_SHARE,
+  }))
+    .sort(byTime)
+    .map((p, id) => ({ id, ...p }));
+  return { cars, walkers, parents };
 }
 
 /** Expected families' cars arriving in the busiest minute: the triangular distribution's peak, times the number of cars */

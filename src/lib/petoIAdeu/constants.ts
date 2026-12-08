@@ -27,8 +27,14 @@ export const DEFAULT_CAR_SHARE = 0.065;
 export const CHILDREN_PER_CAR = 1.3;
 /** Average children per walking group (1 or 2) */
 export const WALK_GROUP_SIZE = 1.5;
-/** Seconds a car stays stopped to drop off */
+/** Parents per child arriving on foot; parents return after the door opens */
+export const PARENTS_PER_WALKING_CHILD = 0.5;
+/** Default seconds a car stays stopped to drop off; exposed as a parameter-panel slider. */
 export const DWELL_S = 40;
+/** Shortest dwell time offered by the parameter-panel slider, in seconds. */
+export const DWELL_S_MIN = 20;
+/** Longest dwell time offered by the parameter-panel slider, in seconds. */
+export const DWELL_S_MAX = 80;
 /** Where the drop-off zone ends along the street, in metres: it grows to the left with the number of places */
 export const DROP_ZONE_END_M = 96.5;
 /** Cars that fit in the drop-off zone at once: the third slider's default */
@@ -86,12 +92,16 @@ export const WALK_ARRIVAL_PEAK = at(8, 57);
 export const WALK_ARRIVAL_LATEST = at(9, 5);
 /** When the simulation starts: when the first family is due, on foot or by car */
 export const SIM_START = Math.min(WALK_ARRIVAL_EARLIEST, CAR_ARRIVAL_EARLIEST);
-/** When the simulation stops: the door closes, and after that children go in through reception, not the petó i adéu */
-export const SIM_END = DOOR_CLOSE;
+/** When the simulation stops: after the door closes and the latest walking parents have returned */
+export const SIM_END = DOOR_CLOSE + STREET_LENGTH_M / CHILD_WALK_SPEED_MS;
 /** One simulation step, in simulated seconds */
 export const DT_S = 0.1;
-/** Cars per hour driving through the street that have nothing to do with the school */
+/** Default cars per hour driving through the street that have nothing to do with the school. */
 export const THROUGH_PER_HOUR = 100;
+/** Fewest through cars per hour offered by the parameter-panel slider. */
+export const THROUGH_PER_HOUR_MIN = 0;
+/** Most through cars per hour offered by the parameter-panel slider. */
+export const THROUGH_PER_HOUR_MAX = 200;
 /** Seed of the pseudo-random numbers: same sliders, same run */
 export const SEED = 1;
 
@@ -102,7 +112,7 @@ export const zoneLength = (cars: number) => cars * CAR_LENGTH_M + (cars - 1) * C
 export const zoneStart = (cars: number) => DROP_ZONE_END_M - zoneLength(cars);
 
 /** Cars per minute a drop-off zone for `cars` cars can serve, if they all stop at once */
-export const zoneCapacityPerMin = (cars: number) => (cars * 60) / DWELL_S;
+export const zoneCapacityPerMin = (cars: number, dwellS = DWELL_S) => (cars * 60) / dwellS;
 
 /** One row of the assumptions table */
 export type Assumption = {
@@ -113,6 +123,8 @@ export type Assumption = {
   source: string;
   /** A guess, not a measurement */
   guess: boolean;
+  /** A live control rendered in the folded parameter table, rather than a static value */
+  control?: "zoneCars" | "dwellS" | "throughPerHour";
 };
 
 /** A number in Catalan ("1,3") */
@@ -123,7 +135,10 @@ const pct = (n: number) => `${num(n * 100)} %`;
 const ENROLLED_SOURCE =
   "Departament d'Educació, «Alumnes matriculats per ensenyament i unitats dels centres docents», dades obertes a analisi.transparenciacatalunya.cat (conjunt xvme-26kg), curs 2025/26, centre 08038260.";
 
-/** The assumptions table, in Catalan, built from the constants above */
+/**
+ * The full model catalogue, in Catalan. Defaults for the top-level sliders and geometry/implementation details stay
+ * here as code documentation; the page renders only the selected public rows and live controls below.
+ */
 export const ASSUMPTIONS: Assumption[] = [
   {
     name: "ENROLLED",
@@ -182,6 +197,7 @@ export const ASSUMPTIONS: Assumption[] = [
     source:
       "Draper (2023, Nova Zelanda): de 36 a 46 s de mitjana. Solutiva (2026, Xile): 33 s amb personal que gestiona la zona, 80 s sense.",
     guess: false,
+    control: "dwellS",
   },
   {
     name: "DEFAULT_ZONE_CARS, DROP_ZONE_END_M",
@@ -190,6 +206,7 @@ export const ASSUMPTIONS: Assumption[] = [
     explanation: `Valor inicial del tercer control, que va de ${ZONE_CARS_MIN} a ${ZONE_CARS_MAX} cotxes. La zona acaba sempre al mateix lloc, abans del pas de la dreta, i s'allarga cap a l'esquerra: ${num(CAR_LENGTH_M)} m per cotxe i ${num(CAR_GAP_M)} m entre cotxes. Caldrà posar-hi la llargada real quan triem el carrer.`,
     source: "Suposició.",
     guess: true,
+    control: "zoneCars",
   },
   {
     name: "DOOR_X_M",
@@ -278,7 +295,7 @@ export const ASSUMPTIONS: Assumption[] = [
     label: "Porta oberta",
     value: `de ${formatHm(DOOR_OPEN)} a ${formatHm(DOOR_CLOSE)}`,
     explanation:
-      "Qui arriba abans espera a la porta. Després de tancar s'ha d'entrar per consergeria i el petó i adéu ja no té sentit: per això la simulació s'acaba a l'hora de tancar.",
+      "Qui arriba abans espera a la porta. Després de tancar s'ha d'entrar per consergeria i el petó i adéu ja no té sentit; el dibuix continua una mica més perquè els adults que han acompanyat a peu puguin tornar.",
     source: "Horari d'entrada de l'escola.",
     guess: false,
   },
@@ -308,11 +325,12 @@ export const ASSUMPTIONS: Assumption[] = [
       "Cotxes que passen pel carrer i no van a l'escola. Arriben a l'atzar, a un ritme constant, i no s'aturen al petó i adéu, però com que no poden avançar queden encallats a la mateixa cua.",
     source: "Suposició.",
     guess: true,
+    control: "throughPerHour",
   },
   {
-    name: "SIM_START / SIM_END, DT_S",
+    name: "SIM_START / SIM_END",
     label: "Temps simulat",
-    value: `${formatHm(SIM_START)} – ${formatHm(SIM_END)}, passos de ${num(DT_S)} s`,
+    value: `${formatHm(SIM_START)} – ${formatHm(SIM_END)}`,
     explanation:
       "El tros de matí que es simula, i cada quant es mou tot. S'acaba quan tanca la porta: qui encara no ha entrat ho haurà de fer per consergeria.",
     source: "Elecció del model.",
@@ -327,3 +345,23 @@ export const ASSUMPTIONS: Assumption[] = [
     guess: false,
   },
 ];
+
+/** Static assumptions shown in the public parameter table; geometry and implementation details stay code-only. */
+const PUBLIC_ASSUMPTION_NAMES = new Set([
+  "CHILDREN_PER_CAR",
+  "DOOR_OPEN / DOOR_CLOSE",
+  "CAR_ARRIVAL_EARLIEST / PEAK / LATEST",
+  "WALK_ARRIVAL_EARLIEST / PEAK / LATEST",
+  "SIM_START / SIM_END",
+]);
+
+/** The live sliders shown in the public parameter table, in the order readers see them. */
+const CONTROL_ASSUMPTION_NAMES = ["DEFAULT_ZONE_CARS, DROP_ZONE_END_M", "DWELL_S", "THROUGH_PER_HOUR"];
+
+/** The live sliders shown in the public parameter table. */
+export const CONTROL_ASSUMPTIONS = CONTROL_ASSUMPTION_NAMES.flatMap((name) =>
+  ASSUMPTIONS.filter((a) => a.name === name),
+);
+
+/** The static rows shown in the public parameter table. */
+export const PUBLIC_ASSUMPTIONS = ASSUMPTIONS.filter((a) => PUBLIC_ASSUMPTION_NAMES.has(a.name));

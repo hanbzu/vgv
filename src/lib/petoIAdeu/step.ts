@@ -1,4 +1,4 @@
-import { makeArrivals, type CarArrival, type WalkerArrival } from "./arrivals";
+import { makeArrivals, type CarArrival, type ParentArrival, type WalkerArrival } from "./arrivals";
 import { mulberry32 } from "./random";
 import {
   CAR_GAP_M,
@@ -51,16 +51,21 @@ export type Car = {
 };
 
 /**
- * A child walking to the door. y is metres from the school front (the door is at y = 0, the kerb at
+ * A person walking to or from the door. y is metres from the school front (the door is at y = 0, the kerb at
  * PAVEMENT_WIDTH_M, the far kerb at PAVEMENT_WIDTH_M + LANE_WIDTH_M). path is the points still to walk to: maybe a
  * zebra crossing, then a waiting spot in front of the door, then the door.
  */
 export type Dot = {
   id: number;
+  kind: "child" | "parent";
   fromCar: boolean;
   x: number;
   y: number;
   path: [number, number][];
+  /** The route back to the starting edge, for a parent after the door opens */
+  returnPath: [number, number][] | null;
+  /** A parent has reached the door and is walking back */
+  returning: boolean;
   /** The zebra crossing (its x) a child from the opposite pavement crosses at; null for the others */
   crossAt: number | null;
 };
@@ -88,6 +93,10 @@ export type SimState = {
   carShare: number;
   /** Cars that fit in the drop-off zone: it runs from zoneStart(zoneCars) to DROP_ZONE_END_M */
   zoneCars: number;
+  /** Seconds a car stays stopped to drop off */
+  dwellS: number;
+  /** Through cars entering the street per hour */
+  throughPerHour: number;
   childrenByCar: number;
   childrenOnFoot: number;
   /** Families' cars in the run */
@@ -98,6 +107,8 @@ export type SimState = {
   upcomingCars: CarArrival[];
   /** Walking groups not on the pavement yet, by arrival time */
   upcomingWalkers: WalkerArrival[];
+  /** Parents not on the pavement yet, by arrival time */
+  upcomingParents: ParentArrival[];
   /** Cars on the street, front-most first */
   cars: Car[];
   dots: Dot[];
@@ -109,7 +120,8 @@ export type SimState = {
 export function createState(
   cars: CarArrival[],
   walkers: WalkerArrival[],
-  params: { children: number; carShare: number; zoneCars: number },
+  params: { children: number; carShare: number; zoneCars: number; dwellS?: number; throughPerHour?: number },
+  parents: ParentArrival[] = [],
 ): SimState {
   const byCar = cars.reduce((s, c) => s + c.children, 0);
   return {
@@ -117,12 +129,15 @@ export function createState(
     children: params.children,
     carShare: params.carShare,
     zoneCars: params.zoneCars,
+    dwellS: params.dwellS ?? DWELL_S,
+    throughPerHour: params.throughPerHour ?? THROUGH_PER_HOUR,
     childrenByCar: byCar,
     childrenOnFoot: walkers.reduce((s, w) => s + w.children, 0),
     carsTotal: cars.filter((c) => !c.through).length,
     throughTotal: cars.filter((c) => c.through).length,
     upcomingCars: cars,
     upcomingWalkers: walkers,
+    upcomingParents: parents,
     cars: [],
     dots: [],
     nextDotId: 0,
@@ -143,10 +158,10 @@ export function initialState(
   children: number,
   carShare: number,
   seed: number,
-  { zoneCars = DEFAULT_ZONE_CARS, throughPerHour = THROUGH_PER_HOUR } = {},
+  { zoneCars = DEFAULT_ZONE_CARS, dwellS = DWELL_S, throughPerHour = THROUGH_PER_HOUR } = {},
 ): SimState {
-  const { cars, walkers } = makeArrivals(children, carShare, seed, throughPerHour);
-  return createState(cars, walkers, { children, carShare, zoneCars });
+  const { cars, walkers, parents } = makeArrivals(children, carShare, seed, throughPerHour);
+  return createState(cars, walkers, { children, carShare, zoneCars, dwellS, throughPerHour }, parents);
 }
 
 /** Cars whose time has come but can't get onto the street yet */
@@ -164,7 +179,7 @@ export function outside(s: SimState): { byCar: number; onFoot: number } {
   const inCars =
     s.cars.reduce((n, c) => n + c.children, 0) +
     s.upcomingCars.filter((c) => c.time <= s.t).reduce((n, c) => n + c.children, 0);
-  const walking = (fromCar: boolean) => s.dots.filter((d) => d.fromCar === fromCar).length;
+  const walking = (fromCar: boolean) => s.dots.filter((d) => d.kind === "child" && d.fromCar === fromCar).length;
   return {
     byCar: inCars + walking(true),
     onFoot: walking(false),
@@ -176,7 +191,11 @@ export const inside = (s: SimState) => s.counters.insideByCar + s.counters.insid
 
 /** Everyone is inside and no car is left */
 export const finished = (s: SimState) =>
-  s.upcomingCars.length === 0 && s.upcomingWalkers.length === 0 && s.cars.length === 0 && s.dots.length === 0;
+  s.upcomingCars.length === 0 &&
+  s.upcomingWalkers.length === 0 &&
+  s.upcomingParents.length === 0 &&
+  s.cars.length === 0 &&
+  s.dots.length === 0;
 
 /** Moves a dot along its path by up to `budget` metres, not past a point where `blocked` says to wait; null once inside */
 function walk(
@@ -206,7 +225,7 @@ function walk(
 const FAR_KERB = PAVEMENT_WIDTH_M + LANE_WIDTH_M;
 /** The middle of the opposite pavement */
 const OPPOSITE_Y = FAR_KERB + OPPOSITE_PAVEMENT_WIDTH_M / 2;
-/** How far before a crossing a child walking towards it already counts as about to cross, in metres */
+/** How far before a crossing a person walking towards it already counts as about to cross, in metres */
 const APPROACH_M = 1;
 
 /** The zebra crossings, by their middle */
@@ -216,26 +235,28 @@ const CROSSINGS = [CROSSING_LEFT_X_M, CROSSING_RIGHT_X_M];
 const onCrossing = (car: Car, cx: number) =>
   car.x > cx - CROSSING_WIDTH_M / 2 + EPS && car.x - CAR_LENGTH_M < cx + CROSSING_WIDTH_M / 2 - EPS;
 
-/** A child is crossing at cx, waiting at its kerb, or about to reach it: cars must give way */
+/** A pedestrian is crossing at cx, waiting at its kerb, or about to reach it: cars must give way */
 const claims = (d: Dot, cx: number) =>
-  d.crossAt === cx && d.y > PAVEMENT_WIDTH_M + EPS && Math.abs(d.x - cx) <= CROSSING_WIDTH_M / 2 + APPROACH_M;
+  d.crossAt === cx &&
+  Math.abs(d.x - cx) <= CROSSING_WIDTH_M / 2 + APPROACH_M &&
+  (d.returning ? d.y <= FAR_KERB + EPS : d.y > PAVEMENT_WIDTH_M + EPS);
 
 /** The middle of the pavement, where children walk along */
 const WALK_Y = PAVEMENT_WIDTH_M / 2;
 
-/** A child's own offset, from −0.5 to 0.5: the same for the same id and `k`, so runs stay repeatable */
+/** A person's own offset, from −0.5 to 0.5: the same for the same id and `k`, so runs stay repeatable */
 const jitter = (id: number, k: number) => mulberry32(id * 7919 + k)() - 0.5;
 
-/** The line a child walks along on the school-side pavement: anywhere across it, keeping 0.3 m from either edge */
+/** The line a person walks along on the school-side pavement: anywhere across it, keeping 0.3 m from either edge */
 const alongY = (id: number) => WALK_Y + jitter(id, 0) * (PAVEMENT_WIDTH_M - 0.6);
 
-/** Where a child waits for the door to open: scattered in front of it, the same spot for the same id */
+/** Where a person waits for the door to open: scattered in front of it, the same spot for the same id */
 const waitSpot = (id: number): [number, number] => [
   DOOR_X_M + ((((id * 37) % 21) - 10) / 10) * (WAIT_AREA_M / 2),
   0.3 + ((id * 17) % 5) * ((PAVEMENT_WIDTH_M - 0.6) / 4),
 ];
 
-/** The end of every child's path: walk along the pavement to the waiting spot, then in through the door */
+/** The path to the door: walk along the pavement to the waiting spot, then in through the door */
 const toDoor = (id: number, alongY: number): [number, number][] => {
   const [wx, wy] = waitSpot(id);
   return [
@@ -245,14 +266,74 @@ const toDoor = (id: number, alongY: number): [number, number][] => {
   ];
 };
 
-/** One step of dt seconds: new arrivals, cars moving and stopping, children walking in */
+type WalkingRoute = {
+  start: [number, number];
+  path: [number, number][];
+  returnPath: [number, number][];
+  crossAt: number | null;
+};
+
+/** The route from a street edge to the door and back for one pedestrian */
+function walkingRoute(id: number, originX: number, fromLeft: boolean, opposite: boolean): WalkingRoute {
+  const y = alongY(id);
+  const [wx, wy] = waitSpot(id);
+  const toDoorPath = toDoor(id, y);
+  if (!opposite) {
+    return {
+      start: [originX, y],
+      path: toDoorPath,
+      returnPath: [
+        [wx, wy],
+        [wx, y],
+        [originX, y],
+      ],
+      crossAt: null,
+    };
+  }
+
+  const cx = fromLeft ? CROSSING_LEFT_X_M : CROSSING_RIGHT_X_M;
+  const lineX = cx + jitter(id, 1) * (CROSSING_WIDTH_M - 0.6);
+  const oppY = OPPOSITE_Y + jitter(id, 2) * (OPPOSITE_PAVEMENT_WIDTH_M - 0.6);
+  const path: [number, number][] = [
+    [lineX, oppY],
+    [lineX, FAR_KERB],
+    [lineX, PAVEMENT_WIDTH_M],
+    [lineX, y],
+    ...toDoorPath,
+  ];
+  return {
+    start: [originX, oppY],
+    path,
+    returnPath: [...path.slice(0, -1).reverse(), [originX, oppY]],
+    crossAt: cx,
+  };
+}
+
+/** Create one child or parent entering from a street edge */
+function walkingDot(id: number, kind: Dot["kind"], fromLeft: boolean, opposite: boolean, offset = 0): Dot {
+  const originX = (fromLeft ? 0 : STREET_LENGTH_M) + offset;
+  const route = walkingRoute(id, originX, fromLeft, opposite);
+  return {
+    id,
+    kind,
+    fromCar: false,
+    x: route.start[0],
+    y: route.start[1],
+    path: route.path,
+    returnPath: kind === "parent" ? route.returnPath : null,
+    returning: false,
+    crossAt: route.crossAt,
+  };
+}
+
+/** One step of dt seconds: new arrivals, cars moving and stopping, people walking in and back */
 export function step(state: SimState, dt: number): SimState {
   const t = Math.round((state.t + dt) * 1e6) / 1e6;
   const counters = { ...state.counters };
   let nextDotId = state.nextDotId;
   const dots: Dot[] = [];
 
-  // Children already walking move on; those reaching the door go in, or wait in front of it until it opens.
+  // People already walking move on; children enter at the door, while parents turn around after it opens.
   // At a zebra crossing they wait at the far kerb while a car covers it.
   const doorOpen = t >= DOOR_OPEN - EPS;
   for (const d of state.dots) {
@@ -261,10 +342,15 @@ export function step(state: SimState, dt: number): SimState {
       d,
       CHILD_WALK_SPEED_MS * dt,
       (to, from, left) =>
-        (left === 1 && !doorOpen) || (crossingBlocked && to[1] === PAVEMENT_WIDTH_M && from[1] >= FAR_KERB - EPS),
+        (!d.returning && left === 1 && !doorOpen) ||
+        (crossingBlocked &&
+          ((to[1] === PAVEMENT_WIDTH_M && from[1] >= FAR_KERB - EPS) ||
+            (to[1] === FAR_KERB && from[1] <= PAVEMENT_WIDTH_M + EPS))),
     );
     if (moved) dots.push(moved);
-    else {
+    else if (d.kind === "parent" && !d.returning) {
+      dots.push({ ...d, x: DOOR_X_M, y: 0, path: d.returnPath ?? [], returnPath: null, returning: true });
+    } else if (d.kind === "child") {
       counters[d.fromCar ? "insideByCar" : "insideOnFoot"]++;
     }
   }
@@ -278,30 +364,15 @@ export function step(state: SimState, dt: number): SimState {
     for (let i = 0; i < g.children; i++) {
       const dx = (g.fromLeft ? -1 : 1) * 0.8 * i;
       const id = nextDotId++;
-      const x = (g.fromLeft ? 0 : STREET_LENGTH_M) + dx;
-      if (!g.opposite) {
-        dots.push({ id, fromCar: false, x, y: alongY(id), path: toDoor(id, alongY(id)), crossAt: null });
-        continue;
-      }
-      const cx = g.fromLeft ? CROSSING_LEFT_X_M : CROSSING_RIGHT_X_M;
-      // Anywhere on the crossing, and anywhere across the opposite pavement, keeping 0.3 m from the edges
-      const lineX = cx + jitter(id, 1) * (CROSSING_WIDTH_M - 0.6);
-      const oppY = OPPOSITE_Y + jitter(id, 2) * (OPPOSITE_PAVEMENT_WIDTH_M - 0.6);
-      dots.push({
-        id,
-        fromCar: false,
-        x,
-        y: oppY,
-        path: [
-          [lineX, oppY],
-          [lineX, FAR_KERB],
-          [lineX, PAVEMENT_WIDTH_M],
-          [lineX, alongY(id)],
-          ...toDoor(id, alongY(id)),
-        ],
-        crossAt: cx,
-      });
+      dots.push(walkingDot(id, "child", g.fromLeft, g.opposite, dx));
     }
+  }
+
+  let upcomingParents = state.upcomingParents;
+  while (upcomingParents.length && upcomingParents[0].time <= t + EPS) {
+    const p = upcomingParents[0];
+    upcomingParents = upcomingParents.slice(1);
+    dots.push(walkingDot(nextDotId++, "parent", p.fromLeft, p.opposite));
   }
 
   // Zebra crossings with a child on them, waiting at the kerb or about to: cars that haven't reached them stop
@@ -337,9 +408,9 @@ export function step(state: SimState, dt: number): SimState {
       if (car.phase === "toDrop" && inZone && stuck) {
         car.phase = "dropping";
         car.moving = false;
-        car.dwellLeft = DWELL_S;
+        car.dwellLeft = state.dwellS;
         // The last child leaves when the dwell ends; siblings leave backwards from there at the normal interval.
-        car.nextExit = Math.max(0, DWELL_S - Math.max(0, car.children - 1) * CHILD_EXIT_INTERVAL_S);
+        car.nextExit = Math.max(0, state.dwellS - Math.max(0, car.children - 1) * CHILD_EXIT_INTERVAL_S);
         car.stops++;
       }
     }
@@ -349,10 +420,13 @@ export function step(state: SimState, dt: number): SimState {
         const id = nextDotId++;
         dots.push({
           id,
+          kind: "child",
           fromCar: true,
           x,
           y: PAVEMENT_WIDTH_M,
           path: [[x, alongY(id)], ...toDoor(id, alongY(id))],
+          returnPath: null,
+          returning: false,
           crossAt: null,
         });
         car.children--;
@@ -386,7 +460,17 @@ export function step(state: SimState, dt: number): SimState {
     });
   }
 
-  const next: SimState = { ...state, t, upcomingCars, upcomingWalkers, cars, dots, nextDotId, counters };
+  const next: SimState = {
+    ...state,
+    t,
+    upcomingCars,
+    upcomingWalkers,
+    upcomingParents,
+    cars,
+    dots,
+    nextDotId,
+    counters,
+  };
   counters.maxQueue = Math.max(counters.maxQueue, queueNow(next));
   return next;
 }
