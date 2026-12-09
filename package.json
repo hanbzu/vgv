@@ -16,48 +16,51 @@
     "data": "vite build -c vite.scripts.config.ts --logLevel warn && node node_modules/.cache/vgv-scripts/data.js"
   },
   "dependencies": {
-    "@base-ui/react": "^1.7.0",
+    "@base-ui/react": "^1.9.0",
     "@observablehq/plot": "0.6.19",
     "clipper-lib": "6.4.2",
-    "jotai": "^2.20.2",
-    "nanoid": "^6.0.1",
+    "jotai": "^2.20.3",
+    "nanoid": "^6.0.2",
     "osm2streets-js": "0.1.4",
     "osmtogeojson": "3.0.0-beta.5",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "swr": "^2.5.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "swr": "^2.5.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
       "@swc/core",
       "esbuild",
       "msw"
-    ]
+    ],
+    "overrides": {
+      "@xmldom/xmldom": "^0.8.15"
+    }
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@rolldown/plugin-babel": "^0.2.3",
-    "@testing-library/jest-dom": "^7.0.0",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.3",
+    "@rolldown/plugin-babel": "^0.2.4",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/clipper-lib": "6.4.0",
     "@types/geojson": "^7946.0.16",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.11",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.0.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
-    "eslint": "^10.8.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.3",
-    "globals": "^17.9.0",
-    "jsdom": "^30.0.1",
-    "prettier": "^3.9.6",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "jsdom": "^30.1.3",
+    "prettier": "^3.10.2",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.66.0",
-    "vite": "^8.2.0",
-    "vitest": "^4.1.10"
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12"
   }
 }
